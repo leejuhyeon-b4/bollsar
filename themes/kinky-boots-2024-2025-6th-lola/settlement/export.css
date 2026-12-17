@@ -31,8 +31,9 @@ body{font-family:"Cafe24 Ssurround Air","Noto Sans KR","Malgun Gothic",sans-seri
 .role{font-size:16px;line-height:24px;margin:0 0 8px;font-weight:700;letter-spacing:.8px;color:#a5292d}
 .actors{display:flex;justify-content:space-around;gap:6px}
 .actor{text-align:center;flex:none}
-.portrait{position:relative;border:1px solid #b5947b;background:#fff;padding:2px;margin:0 auto}
+.portrait{position:relative;width:min(100%,56px);border:1px solid #b5947b;background:#fff;padding:2px;margin:0 auto}
 canvas{display:block;width:100%;height:100%}
+.portrait canvas{height:auto}
 .name{font-size:12px;line-height:18px;margin-top:3px;letter-spacing:.7px;white-space:nowrap}
 .count{font-size:12px;line-height:17px;letter-spacing:.8px;color:#a5292d}
 .legend{left:1210px;top:842px;width:250px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;font-size:11px;line-height:14px;align-items:center}

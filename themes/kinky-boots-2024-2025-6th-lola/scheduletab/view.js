@@ -200,9 +200,9 @@
     const opening = items.some(p => (p.events || []).some(event => event.label === '첫공'));
     const eventLabel = eventText + (eventCount>1 ? ` +${eventCount-1}` : '');
     return `<div class="${cls} ${hong?'is-hong':hasOtherPerf?'is-other':''}" data-day="${day}" ${hong ? `role="button" tabindex="0" aria-label="${day}일 ${times.join(', ')} ${actorName} 회차 상세"` : ''}>
-      <span class="n">${day}</span>
+      ${hong && PHOTO ? `<div class="kb-calendar-header"><span class="n">${day}</span><span class="kb-calendar-portrait"><img src="${PHOTO}" alt="${actorName}"></span></div>` : `<span class="n">${day}</span>`}
       ${perf ? `<img class="kb-box" src="${ASSETS}price-${hong?'simon-box-vivid':'son-box'}.png" alt="PRICE &amp; ${hong?'SIMON':'SON'}" decoding="async">` : ''}
-      ${hong ? `<div class="kb-perf-meta"><span class="kb-times">${times.map(time=>`<span>${time}</span>`).join('')}</span>${PHOTO ? `<img class="kb-actor" src="${PHOTO}" alt="${actorName}">` : ''}</div>` : ''}
+      ${hong ? `<div class="kb-perf-meta"><span class="kb-times">${times.map(time=>`<span>${time}</span>`).join('')}</span></div>` : ''}
       ${eventCount ? `<div class="kb-event-label">${opening ? `<span class="full">${eventLabel}</span><span class="short">첫공</span>` : eventLabel}</div>` : ''}
     </div>`;
   }
@@ -246,7 +246,7 @@
   document.title='볼살씨 — 킹키부츠 롤라 스케줄';
   window.BollsarScheduleTheme=Object.freeze({
     id:'kinky-boots-2024-2025-6th-lola',
-    assets:Object.freeze({calendarPhoto:'',leadPhoto:''}),
+    assets:Object.freeze({get calendarPhoto(){return ACTORS.hong.photo;},leadPhoto:''}),
     render:Object.freeze({pageHTML,viewTabsHTML,leadHTML,entryHTML,calendarCellHTML,emptyListHTML,pastToggleHTML,listHTML,calendarFrameHTML,sheetFrameHTML})
   });
 
@@ -381,222 +381,6 @@
 
 })();
  /* === KINKY TARGETED V8 END === */
-
-/* === LOLA CIRCLE PHOTO V3 START === */
-;(() => {
-  'use strict';
-
-  const PHOTO =
-    'themes/kinky-boots-2025-2026-7th-lola/assets/boots/강홍석.jpg';
-
-  function applyLolaCircleV3() {
-
-    document
-      .querySelectorAll('.np-cell[data-day]')
-      .forEach(cell => {
-
-        const times =
-          cell.querySelector(
-            '.kb-times'
-          );
-
-        const hasHongPerformance =
-          !!times &&
-          String(
-            times.textContent || ''
-          ).trim() !== '';
-
-        let actor =
-          cell.querySelector(
-            '.kb-actor'
-          );
-
-        /*
-         * 강홍석 회차가 아니면
-         * 우리가 만든 사진만 제거.
-         */
-        if (!hasHongPerformance) {
-
-          const ours =
-            cell.querySelector(
-              '.kb-actor[data-lola-photo-v3]'
-            );
-
-          if (ours) {
-            ours.remove();
-          }
-
-          return;
-        }
-
-
-        /*
-         * 기존 actor가 없으면 새로 생성.
-         */
-        if (!actor) {
-
-          actor =
-            document.createElement(
-              'span'
-            );
-
-          actor.className =
-            'kb-actor kb-lola-circle-v3';
-
-          actor.setAttribute(
-            'data-lola-photo-v3',
-            '1'
-          );
-
-          const img =
-            document.createElement(
-              'img'
-            );
-
-          img.alt =
-            '강홍석';
-
-          img.src =
-            PHOTO;
-
-          actor.appendChild(
-            img
-          );
-
-
-          /*
-           * 날짜 바로 뒤에 삽입.
-           */
-          const day =
-            cell.querySelector(
-              '.n'
-            );
-
-          if (day) {
-
-            day.insertAdjacentElement(
-              'afterend',
-              actor
-            );
-
-          } else {
-
-            cell.prepend(
-              actor
-            );
-          }
-
-        } else {
-
-          actor.classList.add(
-            'kb-lola-circle-v3'
-          );
-
-
-          let img =
-            actor.querySelector(
-              'img'
-            );
-
-
-          if (!img) {
-
-            actor.textContent =
-              '';
-
-            img =
-              document.createElement(
-                'img'
-              );
-
-            img.alt =
-              '강홍석';
-
-            actor.appendChild(
-              img
-            );
-          }
-
-
-          if (
-            img.getAttribute('src')
-            !== PHOTO
-          ) {
-
-            img.src =
-              PHOTO;
-
-            img.removeAttribute(
-              'srcset'
-            );
-          }
-        }
-      });
-  }
-
-
-  let queued =
-    false;
-
-
-  function queueLolaCircleV3() {
-
-    if (queued) {
-      return;
-    }
-
-    queued =
-      true;
-
-    requestAnimationFrame(
-      () => {
-
-        queued =
-          false;
-
-        applyLolaCircleV3();
-      }
-    );
-  }
-
-
-  if (
-    document.readyState ===
-    'loading'
-  ) {
-
-    document.addEventListener(
-      'DOMContentLoaded',
-      applyLolaCircleV3,
-      {
-        once:true
-      }
-    );
-
-  } else {
-
-    applyLolaCircleV3();
-  }
-
-
-  /*
-   * 월 이동/달력 재렌더 때만 대응.
-   */
-  const observer =
-    new MutationObserver(
-      queueLolaCircleV3
-    );
-
-  observer.observe(
-    document.body,
-    {
-      childList:true,
-      subtree:true
-    }
-  );
-
-})();
- /* === LOLA CIRCLE PHOTO V3 END === */
 
 /* === LOLA LIST PHOTO V16 START === */
 ;(() => {

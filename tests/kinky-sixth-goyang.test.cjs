@@ -45,7 +45,7 @@ test('Goyang retains only the two final casting changes and renders their real d
   };
   assert.equal(goyang.filter(p => p.history).length, 2);
   const app = read('schedule-app.js');
-  vm.runInContext(app.slice(app.indexOf('function sheetHTML (p)'),app.indexOf('function openSheet (p)')),context);
+  vm.runInContext(app.slice(app.indexOf('function sheetHTML ('),app.indexOf('function openSheet (')),context);
   for (const p of goyang) {
     assert.deepEqual(plain(p.history || null), changes[perfKey(p)] || null);
     const sheet = context.sheetHTML(p);

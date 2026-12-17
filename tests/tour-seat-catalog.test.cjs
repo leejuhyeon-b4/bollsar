@@ -7,9 +7,52 @@ const json=path=>JSON.parse(read('sources/venues/seatmaps/'+path));
 const plain=value=>JSON.parse(JSON.stringify(value));
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const shared=read('venues/seat-maps.js');
-function load(id){return vm.runInNewContext(shared+'\n'+['schedule.js','seat-map.js'].map(file=>read(`productions/${id}/data/${file}`)).join('\n')+'\n'+read('data.js')+'\n({VENUE_SEAT_MAPS,venueSeatMap,SEAT_MAP,TOUR_SEAT_VENUES,seatMapForVenue,seatRowCells,seatChoiceRows,seatLabel,floorGrid,AISLE_W})');}
+function load(id){return vm.runInNewContext(shared+'\n'+['schedule.js','seat-map.js'].map(file=>read(`productions/${id}/data/${file}`)).join('\n')+'\n'+read('data.js')+'\n({VENUE_SEAT_MAPS,venueSeatMap,SEAT_MAP,TOUR_SEAT_VENUES:typeof TOUR_SEAT_VENUES === "undefined" ? {} : TOUR_SEAT_VENUES,seatMapForVenue,seatRowCells,seatChoiceRows,seatChoiceZones,seatChoiceFields,seatChoiceSeats,seatLabel,floorGrid,AISLE_W})');}
 const sixth=load('kinky-boots-2024-2025-6th');
 const seventh=load('kinky-boots-2025-2026-7th');
+
+test('the shared picker groups every registered venue floor without changing selectable seat IDs', () => {
+  for (const api of [sixth, seventh, load('elisabeth-2026-6th')]) {
+    const maps = new Set([api.SEAT_MAP, ...Object.values(api.VENUE_SEAT_MAPS),
+      ...Object.values(api.TOUR_SEAT_VENUES).map(venue => venue.map).filter(Boolean)]);
+    for (const map of maps) for (const floor of map.floors) {
+      const zones = api.seatChoiceZones(floor);
+      const legacy = api.seatChoiceRows(floor).flatMap(row => row.seats.map(seat => seat.id)).sort();
+      const reachable = zones.flatMap(zone => zone.rows.flatMap(row =>
+        api.seatChoiceSeats(floor, zone.zone, row.rowName ? row.r : '').map(seat => seat.id))).sort();
+      assert.deepEqual(reachable, legacy, `${map.venue} ${floor.id}`);
+      assert.equal(new Set(reachable).size, reachable.length);
+      for (const zone of zones) {
+        const selected = zone.rows[0];
+        const firstSeat = selected.seats[0].id;
+        const html = api.seatChoiceFields(map, 's', {floor:floor.id, zone:zone.zone, row:selected.r, seat:firstSeat});
+        assert.equal(html.includes('class="js-sz"'), zones.length > 1);
+        assert.equal(html.includes('class="js-sr"'), Boolean(selected.rowName));
+        assert(html.includes(`value="${firstSeat}" selected`));
+        for (const other of zones.filter(other => other !== zone)) {
+          assert(!html.includes(`value="${other.rows[0].seats[0].id}"`));
+        }
+      }
+    }
+  }
+});
+
+test('Seongnam selects floor, zone and row in order, while rowless blocks offer only actual numbers', () => {
+  const seongnam = sixth.VENUE_SEAT_MAPS.SNM;
+  const floor = sixth.seatChoiceFields(seongnam, 's', {floor:'1'});
+  assert.match(floor, /value="A">A구역/);
+  assert.doesNotMatch(floor, /발코니석|value="A\|1"|value="TV:/);
+  const zone = sixth.seatChoiceFields(seongnam, 's', {floor:'1', zone:'A'});
+  assert.match(zone, /value="A\|1">1열/);
+  assert.doesNotMatch(zone, /value="B\|1"|value="TV:/);
+  const row = sixth.seatChoiceFields(seongnam, 's', {floor:'1', zone:'A', row:'A|1'});
+  assert.match(row, /value="TV:SNM:1:A:1:6"/);
+  assert.doesNotMatch(row, /value="TV:SNM:1:A:1:5"|value="TV:SNM:1:B:/);
+  const jeonju = seventh.VENUE_SEAT_MAPS.JJO;
+  const block = seventh.seatChoiceFields(jeonju, 'n', {floor:'2', zone:'E'}, {defaults:true});
+  assert.match(block, /value="E" selected>E블록/);
+  assert.doesNotMatch(block, /class="js-nr"|value="TV:JJO:2:E:1:43"/);
+});
 const tuple=(code,floor,zone,row,no)=>`TV:${code}:${floor}:${zone}:${row || 1}:${no}`;
 const expected={BSN:[],GWJ:[],SNM:[],DGU:[],YSU:[]};
 for(const floor of json('yeosu/inventory.json').floors)for(const s of floor.seats)expected.YSU.push(tuple('YSU',floor.id,s.zone,s.row,s.number));

@@ -45,9 +45,7 @@ const FAVORITE_PAIR_STORAGE_KEY = 'bollsar.favorite-pairs.v1';
 const LEGACY_FAVORITE_PAIR_STORAGE_KEYS = ['hongcal.favorite-pairs.v1'];
 let delMode     = false;      // 관극 기록 삭제 모드 — 켜면 각 칸 오른쪽 위에 ✕
 let newRecKey   = null;        // 기록 추가 폼 — 회차
-let newFloor    = '1';         //              — 층
-let newRow      = null;        //              — 열
-let newNo       = null;        //              — 번호
+let newSeatChoice = {};
 let pairFix     = {};         // { roleId: actorId }
 let favoritePairs = [];
 const FAVORITE_MAX = 4;
@@ -578,7 +576,7 @@ const castLine = perf => ROLES
     : actorName(perf.cast[r.id]))
   .join(' · ');
 
-/* ── 기록 추가 — 회차 + 층·열·번호를 골라 담는다 ── */
+/* ── 기록 추가 — 회차와 좌석을 골라 담는다 ── */
 function addRecordHTML () {
   const taken = new Set(MY_RECORDS.map(r => r.key));
   const opts = PERFS
@@ -588,28 +586,21 @@ function addRecordHTML () {
 
   if (!opts.length) return `<div class="rec-add"><p class="rec-empty">담을 수 있는 회차가 더 없습니다.</p></div>`;
 
+  const perf = opts.find(p => perfKey(p) === newRecKey && !taken.has(newRecKey))
+    || opts.find(p => !taken.has(perfKey(p))) || opts[0];
   const perfSel = opts.map(p => {
     const k = perfKey(p);
     const isTaken = taken.has(k);
-    return `<option value="${k}"${isTaken ? ' disabled' : ''}${k === newRecKey ? ' selected' : ''}>${p.y}.${p.m}.${p.d} ${p.t} · ${isTourPerf(p) ? p.venue : '서울'}${isTaken ? ' · 기록 있음' : ''}</option>`;
+    return `<option value="${k}"${isTaken ? ' disabled' : ''}${p === perf ? ' selected' : ''}>${p.y}.${p.m}.${p.d} ${p.t} · ${isTourPerf(p) ? p.venue : '서울'}${isTaken ? ' · 기록 있음' : ''}</option>`;
   }).join('');
 
-  const perf = opts.find(p => perfKey(p) === newRecKey) || opts.find(p => !taken.has(perfKey(p))) || opts[0];
   const map = seatMapForVenue(perf.venue || WORK.venue) || SEAT_MAP;
-  const floor = floorById(newFloor,map) || map.floors[0];
-  const rows = seatChoiceRows(floor);
-  const row = rows.find(r => r.r === newRow) || rows[0];
-  const seats = row.seats;
-
-  const opt = (v, label, on) => `<option value="${v}"${on ? ' selected' : ''}>${label}</option>`;
 
   return `<div class="rec-add">
     <p class="field-lbl">기록 추가</p>
     <div class="rec-add-row">
       <select class="js-rec-perf" aria-label="회차">${perfSel}</select>
-      <select class="js-nf" aria-label="층">${map.floors.map(f => opt(f.id, f.label, f.id === floor.id)).join('')}</select>
-      <select class="js-nr" aria-label="열·구역">${rows.map(r => opt(r.r, r.label, r.r === row.r)).join('')}</select>
-      <select class="js-nn" aria-label="번호">${seats.map(s => opt(s.no, s.label + '번', String(s.no) === String(newNo))).join('')}</select>
+      ${seatChoiceFields(map, 'n', newSeatChoice, {defaults:true})}
       <button type="button" class="np-btn sm js-rec-add">＋ 담기</button>
     </div>
   </div>`;
@@ -806,7 +797,7 @@ function bind () {
       const tourSelected = isTourPerf(selectedPerf);
       const hasMap = !!selectedPerf && !!seatMapForVenue(selectedPerf.venue || WORK.venue);
 
-      ['.js-nf', '.js-nr', '.js-nn'].forEach(selector => {
+      ['.js-nf', '.js-nz', '.js-nr', '.js-nn'].forEach(selector => {
         const control = $(selector);
         if (control) control.disabled = tourSelected && !hasMap;
       });
@@ -830,37 +821,44 @@ function bind () {
 
     recPerf.addEventListener('change', e => {
       newRecKey = e.target.value;
-      newFloor = '1'; newRow = null; newNo = null;
+      newSeatChoice = {};
       render();
     });
 
     updateAddSeatFields();
   }
 
-  const nf = $('.js-nf');
-  if (nf) nf.addEventListener('change', e => { newFloor = e.target.value; newRow = null; newNo = null; render(); });
-  const nr = $('.js-nr');
-  if (nr) nr.addEventListener('change', e => { newRow = e.target.value; newNo = null; render(); });
-  const nn = $('.js-nn');
-  if (nn) nn.addEventListener('change', e => { newNo = e.target.value; });
+  const seatFields = [['floor', '.js-nf'], ['zone', '.js-nz'], ['row', '.js-nr'], ['seat', '.js-nn']];
+  seatFields.forEach(([field, selector], index) => {
+    $(selector)?.addEventListener('change', () => {
+      newSeatChoice = Object.fromEntries(seatFields.slice(0, index + 1)
+        .map(([key, control]) => [key, $(control)?.value]));
+      if (field !== 'seat') {
+        render();
+        $(selector)?.focus({preventScroll:true});
+      }
+    });
+  });
 
   const recAdd = $('.js-rec-add');
   if (recAdd) recAdd.addEventListener('click', () => {
     const key = ($('.js-rec-perf') || {}).value || newRecKey;
-    const f = ($('.js-nf') || {}).value, r = ($('.js-nr') || {}).value, n = ($('.js-nn') || {}).value;
+    const f = $('.js-nf')?.value, z = $('.js-nz')?.value;
+    const r = $('.js-nr')?.value, n = $('.js-nn')?.value;
     if (!key || MY_RECORDS.some(x => x.key === key)) return;
     const selectedPerf = perfFromKey(key);
     if (!selectedPerf) return;
     const venue = selectedPerf.venue || WORK.venue;
     const map = seatMapForVenue(venue);
     const floor = map && floorById(f,map);
-    const seat = floor ? seatChoiceRows(floor).find(row => row.r === r)?.seats.find(seat => String(seat.no) === n)?.id || null : null;
+    const seat = seatChoiceSeats(floor, z, r).find(seat => seat.id === n)?.id || null;
     const meta = typeof TOUR_SEAT_VENUES !== 'undefined' && TOUR_SEAT_VENUES[venue];
     if (!seat && (meta?.code === 'SEJ' || (map?.strict && n))) return;
     MY_RECORDS.push({ key, seat });
     track('add_record', { has_seat:!!seat, source:'settlement' });
     saveRecords();
     newRecKey = null;
+    newSeatChoice = {};
     render();
   });
 

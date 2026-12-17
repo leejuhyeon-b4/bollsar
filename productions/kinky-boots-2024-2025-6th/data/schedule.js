@@ -27,22 +27,22 @@ const WORK = {
 };
 
 const ACTORS = {
-  hong: { name:'강홍석', photo:'' },
-  hoyoung: { name:'김호영', photo:'' },
-  seokhoon: { name:'이석훈', photo:'' },
-  jaebeom: { name:'신재범', photo:'' },
-  sungkyu: { name:'김성규', photo:'' },
-  seokyung: { name:'서경수', photo:'' },
-  euntae: { name:'박은태', photo:'' },
-  jaerim: { name:'최재림', photo:'' },
-  hwanhee: { name:'김환희', photo:'' },
-  hana: { name:'나하나', photo:'' },
-  jiwoo: { name:'김지우', photo:'' },
-  changseok: { name:'고창석', photo:'' },
-  jaehyun: { name:'심재현', photo:'' },
-  jeonjaehyun: { name:'전재현', photo:'' },
-  eunyoung: { name:'고은영', photo:'' },
-  yoonha: { name:'이윤하', photo:'' }
+  hong: { name:'강홍석', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/hong.webp' },
+  hoyoung: { name:'김호영', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/hoyoung.webp' },
+  seokhoon: { name:'이석훈', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/seokhoon.webp' },
+  jaebeom: { name:'신재범', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/jaebeom.webp' },
+  sungkyu: { name:'김성규', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/sungkyu.webp' },
+  seokyung: { name:'서경수', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/seokyung.webp' },
+  euntae: { name:'박은태', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/euntae.webp' },
+  jaerim: { name:'최재림', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/jaerim.webp' },
+  hwanhee: { name:'김환희', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/hwanhee.webp' },
+  hana: { name:'나하나', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/hana.webp' },
+  jiwoo: { name:'김지우', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/jiwoo.webp' },
+  changseok: { name:'고창석', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/changseok.webp' },
+  jaehyun: { name:'심재현', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/jaehyun.webp' },
+  jeonjaehyun: { name:'전재현', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/jeonjaehyun.webp' },
+  eunyoung: { name:'고은영', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/eunyoung.png' },
+  yoonha: { name:'이윤하', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/yoonha.png' }
 };
 
 const ROLES = [

@@ -36,7 +36,7 @@ test('single shoebox image, time and event stay outside the box, portrait suppor
  assert.match(red,/price-simon-box-vivid.png/);assert.match(green,/price-son-box.png/);
  for(const html of [red,green]) assert.ok(fs.existsSync(html.match(/class="kb-box" src="([^"]+)"/)[1]));
  assert.equal((red.match(/class="kb-box"/g)||[]).length,1);
- assert.match(red,/kb-actor/);assert.match(red,/14:00/);assert.match(red,/19:00/);
+ assert.match(red,/kb-calendar-portrait/);assert.match(red,/14:00/);assert.match(red,/19:00/);
  assert(red.indexOf('kb-perf-meta')>red.indexOf('class="kb-box"'));
  assert(red.indexOf('kb-event-label')>red.indexOf('kb-perf-meta'));
  assert.doesNotMatch(red,/mask|redwash|logo-overlay|hue-rotate/);
@@ -47,6 +47,23 @@ test('single shoebox image, time and event stay outside the box, portrait suppor
   assert.equal((asset.match(/<image /g)||[]).length,2); // blank box and one complete oval
   const png=fs.readFileSync(`themes/kinky-boots-2025-2026-7th-lola/assets/scheduletab/price-${brand}-box${brand==='simon'?'-vivid':''}.png`);
   assert.equal(png.subarray(1,4).toString(),'PNG');assert.equal(png.readUInt32BE(16),480);assert.equal(png.readUInt32BE(20),280);
+ }
+});
+
+test('both seasons render the date and portrait in the same wrapping row only on cast days', () => {
+ const sixthView = fs.readFileSync('themes/kinky-boots-2024-2025-6th-lola/scheduletab/view.js','utf8');
+ const sixth = {...context, window:{setTimeout(){}}};
+ vm.runInNewContext(sixthView, sixth);
+ for (const theme of [render, sixth.window.BollsarScheduleTheme.render]) {
+  for (let day=1; day<=31; day++) {
+   const common = {cls:'np-cell',day,PHOTO:'actor.png',actorName:'강홍석'};
+   assert.doesNotMatch(theme.calendarCellHTML(common), /kb-calendar-(?:header|portrait)/);
+   assert.doesNotMatch(theme.calendarCellHTML({...common,hasOtherPerf:true}), /kb-calendar-(?:header|portrait)/);
+   for (const times of [['14:00'],['14:00','19:00']]) {
+    const html = theme.calendarCellHTML({...common,times});
+    assert.ok(html.includes(`<div class="kb-calendar-header"><span class="n">${day}</span><span class="kb-calendar-portrait"><img src="actor.png" alt="강홍석"></span></div>`));
+   }
+  }
  }
 });
 

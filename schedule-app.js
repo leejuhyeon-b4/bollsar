@@ -265,7 +265,7 @@ function listHTML () {
 /* ═══════════════════════════════════════════════════════════
    회차 상세 (하단 시트)
    ═══════════════════════════════════════════════════════════ */
-function sheetHTML (p) {
+function sheetHTML (p, seatDraft) {
   const diff = Math.round((new Date(p.y, p.m - 1, p.d) - new Date(TODAY.y, TODAY.m - 1, TODAY.d)) / 86400000);
   const dday = diff === 0 ? 'D-DAY' : diff > 0 ? 'D-' + diff : 'D+' + Math.abs(diff);
   const special = p.special === true;
@@ -293,7 +293,8 @@ function sheetHTML (p) {
     if (!a) return '';
     const alts = r.actors.filter(x => x !== a);
     const altHTML = alts.length ? `<span class="alt">${alts.map(actorName).join(' · ')}</span>` : '';
-    return `<tr><th>${r.name}</th><td><span class="on">${actorName(a)}</span>${altHTML}</td></tr>`;
+    const photo = ACTORS[a]?.photo;
+    return `<tr><th>${r.name}</th><td>${photo ? `<img class="kb-actor" src="${photo}" alt="">` : ''}<span class="on">${actorName(a)}</span>${altHTML}</td></tr>`;
   }).join('');
 
   const events = p.events || [];
@@ -319,7 +320,7 @@ function sheetHTML (p) {
         <button type="button" class="np-btn ${rec ? 'solid' : ''} js-check" aria-pressed="${!!rec}">${rec ? '✓ 이 회차 담음' : '이 회차 담기'}</button>
         ${rec ? '' : `<span class="hint">눌러서 관극 기록을 남기세요</span>`}
       </div>
-      ${rec ? seatSelectHTML(rec, p) : ''}`
+      ${rec ? seatSelectHTML(rec, p, seatDraft) : ''}`
     : `<div class="np-check">
         <button type="button" class="np-btn ghost" disabled>이 회차 담기</button>
         <span class="hint">로그인하면 관극 기록과 좌석을 남길 수 있습니다</span>
@@ -341,12 +342,12 @@ function sheetHTML (p) {
   });
 }
 
-function openSheet (p) {
+function openSheet (p, seatDraft) {
   const wasOpen = !$('#sheet').hidden;   // 재바인딩(회차 전환·체크 갱신)이면 등장 애니메이션 생략
   sheetKey = perfKey(p);
   const wrap = $('#sheet');
   const body = $('#sheetBody');
-  body.innerHTML = sheetHTML(p);
+  body.innerHTML = sheetHTML(p, seatDraft);
   wrap.hidden = false;
 
   body.querySelector('.js-close').addEventListener('click', closeSheet);
@@ -554,7 +555,7 @@ function openSheet (p) {
       if (updated) openSheet(updated);
     });
   }
-  [['.js-sf', 'floor'], ['.js-sr', 'row'], ['.js-sn', 'no']].forEach(([sel, which]) => {
+  [['.js-sf', 'floor'], ['.js-sz', 'zone'], ['.js-sr', 'row'], ['.js-sn', 'seat']].forEach(([sel, which]) => {
     const el = body.querySelector(sel);
     if (el) el.addEventListener('change', () => applySeatSelect(p, which));
   });
@@ -607,8 +608,7 @@ function setSeatForPerf (p, seatId) {
   render();
 }
 
-/* ═══ 좌석 선택 — 층 · 열 · 번호 세 개의 선택지.
-   층을 바꾸면 열 목록이, 열을 바꾸면 번호 목록이 그 층·열의 실제 좌석으로 갱신된다.
+/* ═══ 좌석 선택 — 층 · 구역(해당 시) · 열 · 번호.
    여기서 고른 id가 정산판 배치도에 그대로 칠해진다. ═══ */
 /* 성남아트센터 오페라하우스 공식 층별 좌석도 기준.
    OP석 미운영. 개별 공연 판매보류 여부는 포함하지 않음. */
@@ -1127,58 +1127,41 @@ function tourSeatSelectHTML (rec, p) {
   </div>`;
 }
 
-function seatSelectHTML (rec, p) {
+function seatSelectHTML (rec, p, draft) {
   const venue = p.venue || WORK.venue;
   const map = seatMapForVenue(venue);
   if (!map) return tourSeatSelectHTML(rec, p);
   const savedSeat = String(rec.seat || '');
-  const floor = floorById(savedSeat.startsWith('TV:') ? savedSeat.split(':')[2] : savedSeat.split('-')[0],map) || map.floors[0];
-  const rows = seatChoiceRows(floor);
-  const row = rows.find(row => row.seats.some(seat => seat.id === rec.seat)) || rows[0];
-  const seats = row.seats;
-  const meta = typeof TOUR_SEAT_VENUES !== 'undefined' && TOUR_SEAT_VENUES[venue];
-  const requiresKnownSeat = map.strict || ['GOY','SEJ'].includes(meta?.code);
-  const unverified = savedSeat && requiresKnownSeat &&
-    !map.floors.some(f => seatChoiceRows(f).some(r => r.seats.some(s => s.id === savedSeat)));
-  const needsChoice = requiresKnownSeat && (!savedSeat || unverified);
-  const placeholder = needsChoice ? `<option value="" selected>${unverified ? '기존 좌석 확인 필요' : '좌석 선택'}</option>` : '';
-
-  const opt = (v, label, on) => `<option value="${v}"${on ? ' selected' : ''}>${label}</option>`;
+  const floorId = savedSeat.startsWith('TV:') ? savedSeat.split(':')[2] : savedSeat.split('-')[0];
+  const floor = floorById(floorId, map);
+  const row = floor && seatChoiceRows(floor).find(r => r.seats.some(s => s.id === savedSeat));
+  const unverified = savedSeat && !row;
+  const choice = draft || (row ? {floor:floorId, zone:row.zone, row:row.r, seat:savedSeat} : {});
 
   return `<div class="np-seatsel">
     <span class="lbl">좌석</span>
     ${unverified ? '<span role="status">기존 좌석은 보존했습니다. 티켓 확인 후 층부터 다시 선택해 주세요.</span>' : ''}
-    <select class="js-sf" aria-label="층">${placeholder}${
-      map.floors.map(f => opt(f.id, f.label, !needsChoice && f.id === floor.id)).join('')}</select>
-    <select class="js-sr" aria-label="열">${placeholder}${
-      rows.map(r => opt(r.r, r.label, !needsChoice && r.r === row.r)).join('')}</select>
-    <select class="js-sn" aria-label="번호">${placeholder}${
-      seats.map(s => opt(s.no, s.label + '번', !needsChoice && s.id === rec.seat)).join('')}</select>
+    ${seatChoiceFields(map, 's', choice, {warning:unverified && !draft ? '기존 좌석 확인 필요' : ''})}
   </div>`;
 }
 
-/* 선택이 바뀌면 그 자리를 기록에 바로 반영하고 시트를 다시 그린다.
-   floor/row 가 바뀌면 하위 목록이 달라지므로 첫 좌석으로 맞춰 준다. */
+/* 선택이 바뀌면 하위 선택을 비우고, 번호가 확정된 뒤에만 기록을 저장한다. */
 function applySeatSelect (perf, changed) {
-  const venue = perf.venue || WORK.venue;
-  const map = seatMapForVenue(venue);
+  const map = seatMapForVenue(perf.venue || WORK.venue);
   if (!map) return;
-  const fid = $('.js-sf').value;
-  const floor = floorById(fid,map);
+  const draft = {floor:$('.js-sf').value};
+  const floor = floorById(draft.floor, map);
   if (!floor) return;
-  const rows = seatChoiceRows(floor);
-  const meta = typeof TOUR_SEAT_VENUES !== 'undefined' && TOUR_SEAT_VENUES[venue];
-  const exact = map.strict || meta?.code === 'SEJ';
-  const row = changed === 'floor' ? rows[0] : rows.find(r => r.r === $('.js-sr').value);
-  if (exact && !row) return;
-  const seats = (row || rows[0]).seats;
-  const selected = changed === 'no'
-    ? seats.find(s => String(s.no) === $('.js-sn').value) || (exact ? null : seats[0])
-    : seats[0];
-  if (!selected) return;
-  setSeatForPerf(perf, selected.id);
-  const np = perfFromKey(sheetKey);
-  if (np) openSheet(np);
+  if (changed !== 'floor') draft.zone = $('.js-sz')?.value;
+  if (changed === 'row' || changed === 'seat') draft.row = $('.js-sr')?.value;
+  if (changed === 'seat') {
+    const selected = seatChoiceSeats(floor, draft.zone, draft.row).find(seat => seat.id === $('.js-sn').value);
+    if (!selected) return;
+    setSeatForPerf(perf, selected.id);
+    draft.seat = selected.id;
+  }
+  openSheet(perf, draft);
+  $(`.js-s${{floor:'f', zone:'z', row:'r', seat:'n'}[changed]}`)?.focus({preventScroll:true});
 }
 
 /* ═══════════════════════════════════════════════════════════

@@ -449,20 +449,69 @@ const floorById = (id, map = SEAT_MAP) => map.floors.find(f => f.id === id);
 /* Block-local numbers need distinct stored IDs while selectors keep the official zone/row labels. */
 function seatChoiceRows (floor) {
   if (!floor.rows.some(row => row.seats)) return floor.rows.map(row => ({
-    r:row.r, label:row.r + '열', seats:seatsInRow(floor,row).map(seat => ({
+    r:row.r, label:row.r + '열', zone:row.r.startsWith('OP') ? 'OP' : 'REG',
+    rowName:row.r.replace(/^OP/, ''), seats:seatsInRow(floor,row).map(seat => ({
       id:seatId(floor.id,row.r,seat.no), no:String(seat.no), label:String(seat.no)
     }))
   })).filter(row => row.seats.length);
   const groups = new Map();
-  for (const row of floor.rows) for (const seat of row.seats) {
+  for (const row of floor.rows) for (const seat of row.seats || []) {
     const key = seat.zone + '|' + seat.row;
     if (!groups.has(key)) groups.set(key, {
-      r:key, label:seat.rowLabel || seat.zone + (seat.row ? `구역 ${seat.row}열` : ''), seats:[]
+      r:key, label:seat.rowLabel || seat.zone + (seat.row ? `구역 ${seat.row}열` : ''),
+      zone:seat.zone, rowName:seat.row, zoneName:seat.rowLabel && !seat.row
+        ? (seat.rowLabel === seat.zone ? `${seat.zone} 발코니석` : seat.rowLabel)
+        : row.r.startsWith('box') ? `BOX ${seat.zone}` : row.op && seat.zone !== 'OP' ? `${seat.zone} OP석` : '',
+      seats:[]
     });
     const id = seat.id || seatId(floor.id,row.r,seat.no);
     groups.get(key).seats.push({ id, no:id, label:seat.label });
   }
   return [...groups.values()].map(group => ({ ...group, seats:group.seats.sort((a,b) => Number(a.label)-Number(b.label)) }));
+}
+
+/* Only these controls group the inventory. Stored IDs and map rows stay in their original form. */
+function seatChoiceZones (floor) {
+  const zones = new Map();
+  for (const row of floor ? seatChoiceRows(floor) : []) {
+    const zone = row.zone;
+    if (!zones.has(zone)) {
+      const label = row.zoneName || ({REG:'일반석', OP:'OP석', WC:'휠체어석'})[zone]
+        || (/^BOX\d+$/.test(zone) ? zone.replace('BOX','BOX ') : zone + '구역');
+      zones.set(zone, {zone, label, rows:[]});
+    }
+    zones.get(zone).rows.push(row);
+  }
+  return [...zones.values()];
+}
+
+function seatChoiceSeats (floor, zoneId, rowId) {
+  const zones = seatChoiceZones(floor);
+  const zone = zones.length === 1 ? zones[0] : zones.find(z => z.zone === zoneId);
+  const rows = zone?.rows || [];
+  const row = rowId ? rows.find(r => r.r === rowId) : rows.length === 1 && !rows[0].rowName && rows[0];
+  return row?.seats || [];
+}
+
+function seatChoiceFields (map, prefix, choice, { defaults = false, warning = '' } = {}) {
+  const floor = floorById(choice.floor, map) || (defaults ? map.floors[0] : null);
+  const zones = seatChoiceZones(floor);
+  const zone = zones.find(z => z.zone === choice.zone) || (defaults || zones.length === 1 ? zones[0] : null);
+  const rows = zone?.rows || [];
+  const rowless = rows.length === 1 && !rows[0].rowName;
+  const row = rows.find(r => r.r === choice.row) || (defaults || rowless ? rows[0] : null);
+  const seats = row?.seats || [];
+  const seat = seats.find(s => s.id === choice.seat) || (defaults ? seats[0] : null);
+  const field = (suffix, label, options, selected, emptyLabel = label + ' 선택') =>
+    `<select class="js-${prefix}${suffix}" aria-label="${label}"${options.length ? '' : ' disabled'}>${
+      selected ? '' : `<option value="" selected>${warning || emptyLabel}</option>`
+    }${options.map(([value, text]) => `<option value="${value}"${value === selected ? ' selected' : ''}>${text}</option>`).join('')}</select>`;
+  return [
+    field('f', '층', map.floors.map(f => [f.id, f.label]), floor?.id, '좌석 선택'),
+    zones.length > 1 ? field('z', '구역', zones.map(z => [z.zone, z.label]), zone?.zone) : '',
+    rowless ? '' : field('r', '열', rows.map(r => [r.r, r.rowName + '열']), row?.r),
+    field('n', '번호', seats.map(s => [s.id, s.label + (s.label.startsWith('W') ? '' : '번')]), seat?.id)
+  ].join('');
 }
 
 /* 좌석 id ↔ 사람이 읽는 이름 */

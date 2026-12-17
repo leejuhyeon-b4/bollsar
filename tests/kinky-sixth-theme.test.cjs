@@ -88,6 +88,11 @@ test('independent sixth-season styles preserve seventh-season design and resolve
       }
     }
     else if (relative.startsWith('settlement/')) assert.ok(css.replaceAll('\r\n', '\n').startsWith(expected));
+    else if (relative === 'scheduletab/theme.css') {
+      const portrait = /\.kb-calendar-portrait img\{[^}]+\}/;
+      assert.match(css, /\.kb-calendar-portrait img\{[^}]*object-fit:cover/);
+      assert.equal(css.replaceAll('\r\n', '\n').replace(portrait, ''), expected.replace(portrait, ''));
+    }
     else assert.equal(css.replaceAll('\r\n', '\n'), expected);
     for (const match of css.matchAll(/url\(['"]?([^'"\)]+)['"]?\)/g)) {
       const asset = path.resolve(root, themePath, path.dirname(relative), match[1].split('?')[0]);
@@ -105,7 +110,7 @@ test('independent sixth-season styles preserve seventh-season design and resolve
   assert.ok(read('settlement-export.html').includes('productions/kinky-boots-2025-2026-7th/data/schedule.js'));
 });
 
-test('sixth-season PNG loads all registered cities and renders only its registered cast', () => {
+test('sixth-season PNG loads all registered cities and waits for every registered portrait', async () => {
   const html = read(`${themePath}/settlement/export.html`);
   assert.ok(html.includes('<base href="../../../">'));
   assert.ok(html.includes('<script src="venues/seat-maps.js"></script>'));
@@ -129,9 +134,19 @@ test('sixth-season PNG loads all registered cities and renders only its register
   class Element {
     constructor() { this.children = []; this.style = {}; this.dataset = {}; }
     append(...children) { this.children.push(...children); }
+    setAttribute() {}
+    getContext() { return { drawImage: image => { this.paintedSource = image.src; } }; }
   }
   const cast = new Element();
+  const loads = [];
+  const decoders = [];
+  class Image {
+    naturalWidth = 360;
+    naturalHeight = 480;
+    decode() { return new Promise(resolve => decoders.push(resolve)); }
+  }
   Object.assign(context, {
+    loads, Image,
     actorName: id => ACTORS[id].name,
     document: { getElementById: () => cast, createElement: () => new Element() }
   });
@@ -140,11 +155,43 @@ test('sixth-season PNG loads all registered cities and renders only its register
   assert.deepEqual(cast.children.map(group => group.children[0].textContent), Array.from(ROLES, role => role.name));
   const cards = cast.children.flatMap(group => group.children[1].children);
   const actorIds = Array.from(ROLES).flatMap(role => Array.from(role.actors));
-  assert.deepEqual(cards.map(card => card.children[0].textContent), actorIds.map(id => ACTORS[id].name));
-  assert.deepEqual(cards.map(card => card.children[1].dataset.actor), actorIds);
+  const canvases = cards.map(card => card.children[0].children[0]);
+  assert.deepEqual(cards.map(card => card.children[1].textContent), actorIds.map(id => ACTORS[id].name));
+  assert.deepEqual(cards.map(card => card.children[2].dataset.actor), actorIds);
+  assert.equal(loads.length, actorIds.length);
+  assert.ok(canvases.every(canvas => !canvas.paintedSource));
+  decoders.forEach(resolve => resolve());
+  await Promise.all(loads);
+  assert.deepEqual(canvases.map(canvas => canvas.paintedSource), actorIds.map(id => ACTORS[id].photo));
   assert.ok(exporter.includes("const regionalVenues = [['부산', '부산 드림씨어터'], ['광주', '광주예술의전당 대극장'], ['김해', '김해문화의전당 마루홀'], ['성남', '성남아트센터 오페라하우스'], ['고양', '고양아람누리 아람극장'], ['세종', '세종예술의전당 대공연장'], ['대구', '계명아트센터']];"));
   assert.ok(html.includes('서울 좌석 · 블루스퀘어 신한카드홀'));
   assert.ok(!exporter.includes('assets/boots/'));
   assert.ok(exporter.includes('window.SeatLines?.renderExport(document)'));
   assert.ok(!html.includes('7연'));
+});
+
+test('sixth-season archive maps all 46 profiles to unique season assets', () => {
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(read('productions/kinky-boots-2024-2025-6th/data/schedule.js') + '\nthis.cast = { ACTORS, ROLES };', context);
+  const { ACTORS, ROLES } = context.cast;
+  const { leadProfiles, supporting } = JSON.parse(read('sources/kinky-boots-2024-2025-6th/cast-profiles.json'));
+  const profiles = [...leadProfiles, ...supporting.profiles];
+  assert.equal(leadProfiles.length, 14);
+  assert.equal(supporting.profiles.length, 32);
+  assert.equal(new Set(profiles.map(profile => profile.actor)).size, 46);
+  assert.equal(new Set(profiles.map(profile => profile.runtime_file)).size, 46);
+  for (const profile of profiles) {
+    assert.ok(profile.runtime_file.startsWith(themePath + '/assets/cast/'));
+    const bytes = fs.readFileSync(path.join(root, profile.runtime_file));
+    assert.equal(profile.runtime_file.endsWith('.webp') ? bytes.toString('ascii', 8, 12) : bytes.toString('ascii', 1, 4),
+      profile.runtime_file.endsWith('.webp') ? 'WEBP' : 'PNG');
+    if (profile.actor_id) {
+      const actor = ACTORS[profile.actor_id];
+      assert.equal(actor.name, profile.actor);
+      assert.equal(actor.photo, profile.runtime_file);
+      assert.equal(ROLES.find(role => role.actors.includes(profile.actor_id)).name, profile.role);
+    }
+  }
+  assert.deepEqual(Object.keys(ACTORS).sort(), profiles.flatMap(profile => profile.actor_id || []).sort());
 });

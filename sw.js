@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v96';
+const CACHE_VERSION = 'v97';
 const CACHE_PREFIX = 'bollsar-';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const LEGACY_CACHE_PREFIXES = ['hongcal-', 'aebaeryeok-'];
@@ -27,6 +27,22 @@ const APP_SHELL = [
   './themes/kinky-boots-2024-2025-6th-lola/settlement/export.html',
   './themes/kinky-boots-2024-2025-6th-lola/settlement/export.js',
   './themes/kinky-boots-2024-2025-6th-lola/settlement/export.css',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/hong.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/hoyoung.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/seokhoon.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/jaebeom.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/sungkyu.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/seokyung.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/euntae.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/jaerim.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/hwanhee.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/hana.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/jiwoo.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/changseok.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/jaehyun.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/jeonjaehyun.webp',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/eunyoung.png',
+  './themes/kinky-boots-2024-2025-6th-lola/assets/cast/yoonha.png',
   './themes/kinky-boots-2025-2026-7th-lola/scheduletab/theme.css',
   './themes/kinky-boots-2025-2026-7th-lola/scheduletab/view.js',
   './themes/kinky-boots-2025-2026-7th-lola/scheduletab/lola-viewer.css',

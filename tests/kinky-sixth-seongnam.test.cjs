@@ -51,7 +51,7 @@ test('Seongnam retains three changed rounds, including the intermediate December
 
 test('the real detail sheet renders the complete three-stage path and no history badge on December 22 evening', () => {
   const app = read('schedule-app.js');
-  vm.runInContext(app.slice(app.indexOf('function sheetHTML (p)'),app.indexOf('function openSheet (p)')),context);
+  vm.runInContext(app.slice(app.indexOf('function sheetHTML ('),app.indexOf('function openSheet (')),context);
   for (const p of seongnam) {
     const sheet = context.sheetHTML(p);
     assert.equal(sheet.venue, venue);

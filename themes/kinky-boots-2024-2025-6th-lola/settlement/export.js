@@ -98,6 +98,7 @@ if (!exportBackdrop) {
   );
 }
 
+document.querySelector('.resume-photo img').src = ACTORS.hong.photo;
 for (const image of document.querySelectorAll('.resume-logo, .resume-clip-loop, .resume-photo img')) {
   loads.push(image.decode());
 }
@@ -122,9 +123,24 @@ for (const [index, role] of ROLES.entries()) {
   for (const id of role.actors) {
     const card = document.createElement('div'); card.className = 'actor';
     card.style.width = width / role.actors.length - 6 + 'px';
+    const frame = document.createElement('div');
+    frame.className = 'portrait';
+    const portrait = document.createElement('canvas');
+    portrait.width = 180;
+    portrait.height = 240;
+    portrait.setAttribute('aria-hidden', 'true');
+    const image = new Image();
+    image.src = ACTORS[id].photo;
+    loads.push(image.decode().then(() => {
+      const scale = Math.max(portrait.width / image.naturalWidth, portrait.height / image.naturalHeight);
+      const w = image.naturalWidth * scale;
+      const h = image.naturalHeight * scale;
+      portrait.getContext('2d').drawImage(image, (portrait.width - w) / 2, (portrait.height - h) / 2, w, h);
+    }));
+    frame.append(portrait);
     const name = document.createElement('div'); name.className = 'name'; name.textContent = actorName(id);
     const count = document.createElement('div'); count.className = 'count'; count.dataset.actor = id;
-    card.append(name,count); row.append(card);
+    card.append(frame,name,count); row.append(card);
   }
   section.append(row); cast.append(section);
 }

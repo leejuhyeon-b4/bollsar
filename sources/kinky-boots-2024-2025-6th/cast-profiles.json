@@ -1,0 +1,699 @@
+{
+  "archive": "킹키부츠_6연_전체_프로필_46명.zip",
+  "leadSource": "Archive lead_manifest.json preserves the supplied cjenm.musical original filenames. 360 × 480 WebP crops are exported directly from the supplied originals.",
+  "reusePermission": "재게시·재사용 이용 권한 미확인",
+  "leadProfiles": [
+    {
+      "actor": "전재현",
+      "role": "돈",
+      "file": "00_주연/돈/전재현.webp",
+      "original_filename": "cjenm.musical_589300816_p_3407986925033251132_1_p_3407986925033251132.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/jeonjaehyun.webp",
+      "actor_id": "jeonjaehyun",
+      "crop_xywh": [
+        456,
+        71,
+        608,
+        811
+      ]
+    },
+    {
+      "actor": "심재현",
+      "role": "돈",
+      "file": "00_주연/돈/심재현.webp",
+      "original_filename": "cjenm.musical_589300816_p_3407987213207154532_1_p_3407987213207154532.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/jaehyun.webp",
+      "actor_id": "jaehyun",
+      "crop_xywh": [
+        406,
+        122,
+        619,
+        825
+      ]
+    },
+    {
+      "actor": "고창석",
+      "role": "돈",
+      "file": "00_주연/돈/고창석.webp",
+      "original_filename": "cjenm.musical_589300816_p_3407987461099060972_1_p_3407987461099060972.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/changseok.webp",
+      "actor_id": "changseok",
+      "crop_xywh": [
+        436,
+        122,
+        588,
+        784
+      ]
+    },
+    {
+      "actor": "나하나",
+      "role": "로렌",
+      "file": "00_주연/로렌/나하나.webp",
+      "original_filename": "cjenm.musical_589300816_p_3407987777215248523_1_p_3407987777215248523.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/hana.webp",
+      "actor_id": "hana",
+      "crop_xywh": [
+        375,
+        51,
+        588,
+        784
+      ]
+    },
+    {
+      "actor": "김지우",
+      "role": "로렌",
+      "file": "00_주연/로렌/김지우.webp",
+      "original_filename": "cjenm.musical_589300816_p_3407988290304428884_1_p_3407988290304428884.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/jiwoo.webp",
+      "actor_id": "jiwoo",
+      "crop_xywh": [
+        426,
+        51,
+        608,
+        811
+      ]
+    },
+    {
+      "actor": "김환희",
+      "role": "로렌",
+      "file": "00_주연/로렌/김환희.webp",
+      "original_filename": "cjenm.musical_589300816_p_3407988050893692007_1_p_3407988050893692007.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/hwanhee.webp",
+      "actor_id": "hwanhee",
+      "crop_xywh": [
+        294,
+        122,
+        629,
+        839
+      ]
+    },
+    {
+      "actor": "서경수",
+      "role": "롤라",
+      "file": "00_주연/롤라/서경수.webp",
+      "original_filename": "cjenm.musical_589300816_p_3407988497184314311_1_p_3407988497184314311.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/seokyung.webp",
+      "actor_id": "seokyung",
+      "crop_xywh": [
+        345,
+        30,
+        649,
+        865
+      ]
+    },
+    {
+      "actor": "강홍석",
+      "role": "롤라",
+      "file": "00_주연/롤라/강홍석.webp",
+      "original_filename": "cjenm.musical_589300816_p_3407988716403832454_1_p_3407988716403832454.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/hong.webp",
+      "actor_id": "hong",
+      "crop_xywh": [
+        487,
+        20,
+        578,
+        771
+      ]
+    },
+    {
+      "actor": "최재림",
+      "role": "롤라",
+      "file": "00_주연/롤라/최재림.webp",
+      "original_filename": "cjenm.musical_589300816_p_3407988951352045841_1_p_3407988951352045841.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/jaerim.webp",
+      "actor_id": "jaerim",
+      "crop_xywh": [
+        507,
+        30,
+        598,
+        797
+      ]
+    },
+    {
+      "actor": "박은태",
+      "role": "롤라",
+      "file": "00_주연/롤라/박은태.webp",
+      "original_filename": "cjenm.musical_589300815_p_3407989184731529417_1_p_3407989184731529417.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/euntae.webp",
+      "actor_id": "euntae",
+      "crop_xywh": [
+        456,
+        20,
+        588,
+        784
+      ]
+    },
+    {
+      "actor": "김성규",
+      "role": "찰리",
+      "file": "00_주연/찰리/김성규.webp",
+      "original_filename": "cjenm.musical_589300815_p_3407989621484343555_1_p_3407989621484343555.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/sungkyu.webp",
+      "actor_id": "sungkyu",
+      "crop_xywh": [
+        395,
+        20,
+        629,
+        839
+      ]
+    },
+    {
+      "actor": "이석훈",
+      "role": "찰리",
+      "file": "00_주연/찰리/이석훈.webp",
+      "original_filename": "cjenm.musical_589300815_p_3407989806243388247_1_p_3407989806243388247.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/seokhoon.webp",
+      "actor_id": "seokhoon",
+      "crop_xywh": [
+        456,
+        20,
+        629,
+        839
+      ]
+    },
+    {
+      "actor": "김호영",
+      "role": "찰리",
+      "file": "00_주연/찰리/김호영.webp",
+      "original_filename": "cjenm.musical_589300814_p_3407990034589600145_1_p_3407990034589600145.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/hoyoung.webp",
+      "actor_id": "hoyoung",
+      "crop_xywh": [
+        446,
+        20,
+        608,
+        811
+      ]
+    },
+    {
+      "actor": "신재범",
+      "role": "찰리",
+      "file": "00_주연/찰리/신재범.webp",
+      "original_filename": "cjenm.musical_589300815_p_3407989393297278325_1_p_3407989393297278325.webp",
+      "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/jaebeom.webp",
+      "actor_id": "jaebeom",
+      "crop_xywh": [
+        416,
+        20,
+        608,
+        811
+      ]
+    }
+  ],
+  "supporting": {
+    "production": "킹키부츠 한국 6연 (2024–2025)",
+    "source_page": "https://nol.yanolja.com/ticket/products/24010223",
+    "source_image": "https://ticketimage.interpark.com/Play/image/etc/24/24010223-15.jpg",
+    "corroborating_tour_image": "https://ticketimage.interpark.com/Play/image/etc/24/24016393-01.jpg",
+    "source_image_size": [
+      750,
+      14263
+    ],
+    "note": "서울 공식 상세 이미지에 표시된 이름 기준. 대구 공식 상세 이미지에서도 동일한 32명 확인. 사진 영역만 원래 픽셀 그대로 PNG로 저장. 저작권/재사용 허락은 확인하지 않음. 회차별 실제 출연은 별도 확인 필요.",
+    "count": 32,
+    "profiles": [
+      {
+        "actor": "고은영",
+        "role": "니콜라",
+        "group": "01_니콜라_조지",
+        "file": "01_니콜라_조지/고은영.png",
+        "width": 146,
+        "height": 212,
+        "source_bbox_xyxy": [
+          44,
+          9534,
+          190,
+          9746
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/eunyoung.png",
+        "actor_id": "eunyoung"
+      },
+      {
+        "actor": "이윤하",
+        "role": "니콜라",
+        "group": "01_니콜라_조지",
+        "file": "01_니콜라_조지/이윤하.png",
+        "width": 146,
+        "height": 212,
+        "source_bbox_xyxy": [
+          230,
+          9534,
+          376,
+          9746
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/yoonha.png",
+        "actor_id": "yoonha"
+      },
+      {
+        "actor": "김용수",
+        "role": "조지",
+        "group": "01_니콜라_조지",
+        "file": "01_니콜라_조지/김용수.png",
+        "width": 144,
+        "height": 212,
+        "source_bbox_xyxy": [
+          490,
+          9534,
+          634,
+          9746
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-03.png"
+      },
+      {
+        "actor": "주민우",
+        "role": "엔젤",
+        "group": "02_엔젤",
+        "file": "02_엔젤/주민우.png",
+        "width": 142,
+        "height": 214,
+        "source_bbox_xyxy": [
+          116,
+          9966,
+          258,
+          10180
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-04.png"
+      },
+      {
+        "actor": "한준용",
+        "role": "엔젤",
+        "group": "02_엔젤",
+        "file": "02_엔젤/한준용.png",
+        "width": 144,
+        "height": 214,
+        "source_bbox_xyxy": [
+          302,
+          9966,
+          446,
+          10180
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-05.png"
+      },
+      {
+        "actor": "김강진",
+        "role": "엔젤",
+        "group": "02_엔젤",
+        "file": "02_엔젤/김강진.png",
+        "width": 144,
+        "height": 214,
+        "source_bbox_xyxy": [
+          490,
+          9966,
+          634,
+          10180
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-06.png"
+      },
+      {
+        "actor": "최재훈",
+        "role": "엔젤",
+        "group": "02_엔젤",
+        "file": "02_엔젤/최재훈.png",
+        "width": 142,
+        "height": 214,
+        "source_bbox_xyxy": [
+          116,
+          10248,
+          258,
+          10462
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-07.png"
+      },
+      {
+        "actor": "전호준",
+        "role": "엔젤",
+        "group": "02_엔젤",
+        "file": "02_엔젤/전호준.png",
+        "width": 144,
+        "height": 214,
+        "source_bbox_xyxy": [
+          302,
+          10248,
+          446,
+          10462
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-08.png"
+      },
+      {
+        "actor": "한선천",
+        "role": "엔젤",
+        "group": "02_엔젤",
+        "file": "02_엔젤/한선천.png",
+        "width": 144,
+        "height": 214,
+        "source_bbox_xyxy": [
+          490,
+          10248,
+          634,
+          10462
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-09.png"
+      },
+      {
+        "actor": "권홍석",
+        "role": "MR. PRICE",
+        "group": "03_공장직원",
+        "file": "03_공장직원/권홍석.png",
+        "width": 136,
+        "height": 200,
+        "source_bbox_xyxy": [
+          42,
+          10722,
+          178,
+          10922
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-10.png"
+      },
+      {
+        "actor": "오종훈",
+        "role": "SIMON SR.",
+        "group": "03_공장직원",
+        "file": "03_공장직원/오종훈.png",
+        "width": 134,
+        "height": 200,
+        "source_bbox_xyxy": [
+          220,
+          10722,
+          354,
+          10922
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-11.png"
+      },
+      {
+        "actor": "신석수",
+        "role": "HARRY",
+        "group": "03_공장직원",
+        "file": "03_공장직원/신석수.png",
+        "width": 138,
+        "height": 200,
+        "source_bbox_xyxy": [
+          396,
+          10722,
+          534,
+          10922
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-12.png"
+      },
+      {
+        "actor": "김진식",
+        "role": "RICHARD BAILY",
+        "group": "03_공장직원",
+        "file": "03_공장직원/김진식.png",
+        "width": 136,
+        "height": 200,
+        "source_bbox_xyxy": [
+          572,
+          10722,
+          708,
+          10922
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-13.png"
+      },
+      {
+        "actor": "김동현",
+        "role": "HOOCH",
+        "group": "03_공장직원",
+        "file": "03_공장직원/김동현.png",
+        "width": 136,
+        "height": 202,
+        "source_bbox_xyxy": [
+          42,
+          11044,
+          178,
+          11246
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-14.png"
+      },
+      {
+        "actor": "김성수",
+        "role": "MUTT",
+        "group": "03_공장직원",
+        "file": "03_공장직원/김성수.png",
+        "width": 134,
+        "height": 202,
+        "source_bbox_xyxy": [
+          220,
+          11044,
+          354,
+          11246
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-15.png"
+      },
+      {
+        "actor": "정혜은",
+        "role": "PAT",
+        "group": "03_공장직원",
+        "file": "03_공장직원/정혜은.png",
+        "width": 138,
+        "height": 202,
+        "source_bbox_xyxy": [
+          396,
+          11044,
+          534,
+          11246
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-16.png"
+      },
+      {
+        "actor": "김기정",
+        "role": "TRISH",
+        "group": "03_공장직원",
+        "file": "03_공장직원/김기정.png",
+        "width": 136,
+        "height": 202,
+        "source_bbox_xyxy": [
+          572,
+          11044,
+          708,
+          11246
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-17.png"
+      },
+      {
+        "actor": "이연주",
+        "role": "MARGE / STAGE MANAGER",
+        "group": "03_공장직원",
+        "file": "03_공장직원/이연주.png",
+        "width": 136,
+        "height": 202,
+        "source_bbox_xyxy": [
+          130,
+          11372,
+          266,
+          11574
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-18.png"
+      },
+      {
+        "actor": "정지은",
+        "role": "MAGGIE",
+        "group": "03_공장직원",
+        "file": "03_공장직원/정지은.png",
+        "width": 134,
+        "height": 202,
+        "source_bbox_xyxy": [
+          308,
+          11372,
+          442,
+          11574
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-19.png"
+      },
+      {
+        "actor": "새봄",
+        "role": "GEMMA LOUISE",
+        "group": "03_공장직원",
+        "file": "03_공장직원/새봄.png",
+        "width": 134,
+        "height": 202,
+        "source_bbox_xyxy": [
+          486,
+          11372,
+          620,
+          11574
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-20.png"
+      },
+      {
+        "actor": "김명주",
+        "role": "ANGEL SWING",
+        "group": "04_스윙",
+        "file": "04_스윙/김명주.png",
+        "width": 136,
+        "height": 202,
+        "source_bbox_xyxy": [
+          130,
+          11696,
+          266,
+          11898
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-21.png"
+      },
+      {
+        "actor": "신동해",
+        "role": "ANGEL SWING",
+        "group": "04_스윙",
+        "file": "04_스윙/신동해.png",
+        "width": 134,
+        "height": 202,
+        "source_bbox_xyxy": [
+          308,
+          11696,
+          442,
+          11898
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-22.png"
+      },
+      {
+        "actor": "임동주",
+        "role": "SWING",
+        "group": "04_스윙",
+        "file": "04_스윙/임동주.png",
+        "width": 134,
+        "height": 202,
+        "source_bbox_xyxy": [
+          486,
+          11696,
+          620,
+          11898
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-23.png"
+      },
+      {
+        "actor": "신준석",
+        "role": "SWING",
+        "group": "04_스윙",
+        "file": "04_스윙/신준석.png",
+        "width": 136,
+        "height": 200,
+        "source_bbox_xyxy": [
+          130,
+          12022,
+          266,
+          12222
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-24.png"
+      },
+      {
+        "actor": "안은채",
+        "role": "SWING",
+        "group": "04_스윙",
+        "file": "04_스윙/안은채.png",
+        "width": 134,
+        "height": 200,
+        "source_bbox_xyxy": [
+          308,
+          12022,
+          442,
+          12222
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-25.png"
+      },
+      {
+        "actor": "김연희",
+        "role": "SWING",
+        "group": "04_스윙",
+        "file": "04_스윙/김연희.png",
+        "width": 134,
+        "height": 200,
+        "source_bbox_xyxy": [
+          486,
+          12022,
+          620,
+          12222
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-26.png"
+      },
+      {
+        "actor": "조윤우",
+        "role": "YOUNG CHARLIE",
+        "group": "05_아역",
+        "file": "05_아역/조윤우.png",
+        "width": 136,
+        "height": 202,
+        "source_bbox_xyxy": [
+          130,
+          12478,
+          266,
+          12680
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-27.png"
+      },
+      {
+        "actor": "김승연",
+        "role": "YOUNG CHARLIE",
+        "group": "05_아역",
+        "file": "05_아역/김승연.png",
+        "width": 134,
+        "height": 202,
+        "source_bbox_xyxy": [
+          308,
+          12478,
+          442,
+          12680
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-28.png"
+      },
+      {
+        "actor": "조우준",
+        "role": "YOUNG CHARLIE",
+        "group": "05_아역",
+        "file": "05_아역/조우준.png",
+        "width": 134,
+        "height": 202,
+        "source_bbox_xyxy": [
+          486,
+          12478,
+          620,
+          12680
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-29.png"
+      },
+      {
+        "actor": "김승주",
+        "role": "YOUNG LOLA",
+        "group": "05_아역",
+        "file": "05_아역/김승주.png",
+        "width": 136,
+        "height": 202,
+        "source_bbox_xyxy": [
+          130,
+          12804,
+          266,
+          13006
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-30.png"
+      },
+      {
+        "actor": "최지훈",
+        "role": "YOUNG LOLA",
+        "group": "05_아역",
+        "file": "05_아역/최지훈.png",
+        "width": 134,
+        "height": 202,
+        "source_bbox_xyxy": [
+          308,
+          12804,
+          442,
+          13006
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-31.png"
+      },
+      {
+        "actor": "최윤우",
+        "role": "YOUNG LOLA",
+        "group": "05_아역",
+        "file": "05_아역/최윤우.png",
+        "width": 134,
+        "height": 202,
+        "source_bbox_xyxy": [
+          486,
+          12804,
+          620,
+          13006
+        ],
+        "runtime_file": "themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-32.png"
+      }
+    ]
+  }
+}
