@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v91';
+const CACHE_VERSION = 'v96';
 const CACHE_PREFIX = 'bollsar-';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const LEGACY_CACHE_PREFIXES = ['hongcal-', 'aebaeryeok-'];
@@ -11,11 +11,32 @@ const APP_SHELL = [
   './settlement-export.html',
   './settlement-export.js',
   './seat-lines.js',
+  './venues/seat-maps.js',
   './manifest.json',
   './productions/elisabeth-2026-6th/data/schedule.js',
   './productions/elisabeth-2026-6th/data/seat-map.js',
   './productions/kinky-boots-2025-2026-7th/data/schedule.js',
   './productions/kinky-boots-2025-2026-7th/data/seat-map.js',
+  './productions/kinky-boots-2024-2025-6th/data/schedule.js',
+  './productions/kinky-boots-2024-2025-6th/data/seat-map.js',
+  './themes/kinky-boots-2024-2025-6th-lola/scheduletab/view.js',
+  './themes/kinky-boots-2024-2025-6th-lola/scheduletab/theme.css',
+  './themes/kinky-boots-2024-2025-6th-lola/scheduletab/lola-viewer.js',
+  './themes/kinky-boots-2024-2025-6th-lola/scheduletab/lola-viewer.css',
+  './themes/kinky-boots-2024-2025-6th-lola/settlement/theme.css',
+  './themes/kinky-boots-2024-2025-6th-lola/settlement/export.html',
+  './themes/kinky-boots-2024-2025-6th-lola/settlement/export.js',
+  './themes/kinky-boots-2024-2025-6th-lola/settlement/export.css',
+  './themes/kinky-boots-2025-2026-7th-lola/scheduletab/theme.css',
+  './themes/kinky-boots-2025-2026-7th-lola/scheduletab/view.js',
+  './themes/kinky-boots-2025-2026-7th-lola/scheduletab/lola-viewer.css',
+  './themes/kinky-boots-2025-2026-7th-lola/scheduletab/lola-viewer.js',
+  './themes/kinky-boots-2025-2026-7th-lola/settlement/theme.css',
+  './themes/kinky-boots-2025-2026-7th-lola/assets/three/three.module.js',
+  './themes/kinky-boots-2025-2026-7th-lola/assets/three/three.core.js',
+  './themes/kinky-boots-2025-2026-7th-lola/assets/three/GLTFLoader.js',
+  './themes/kinky-boots-2025-2026-7th-lola/assets/three/BufferGeometryUtils.js',
+  './themes/kinky-boots-2025-2026-7th-lola/assets/three/lola.glb',
   './data.js',
   './theme-registry.js',
   './production-loader.js',
@@ -56,7 +77,7 @@ const APP_SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => cache.addAll(APP_SHELL.map(path => new Request(new URL(path, self.location.href), { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -99,24 +120,25 @@ async function networkFirstPage (request) {
     }
     return response;
   } catch (error) {
-    const cached = await caches.match(request, { ignoreSearch: true });
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request, { ignoreSearch: true });
     if (cached) return cached;
 
     const url = new URL(request.url);
     const fallback = url.pathname.endsWith('/settlement.html')
       ? './settlement.html'
       : './index.html';
-    return caches.match(fallback);
+    return cache.match(fallback);
   }
 }
 
 async function cacheFirst (request) {
-  const cached = await caches.match(request, { ignoreSearch: true });
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) return cached;
 
   const response = await fetch(request);
   if (response.ok) {
-    const cache = await caches.open(CACHE_NAME);
     cache.put(request, response.clone());
   }
   return response;

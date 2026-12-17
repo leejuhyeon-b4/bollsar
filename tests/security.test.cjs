@@ -96,7 +96,9 @@ assert.ok(pwaSource.includes("const NEVER_KEY = 'bollsar.install.never.v1';"));
 assert.ok(pwaSource.includes("const LEGACY_NEVER_KEYS = ['hongcal.install.never.v1'];"));
 assert.ok(pwaSource.includes("const STANDALONE_SESSION_KEY = 'bollsar.analytics.standalone-session.v1';"));
 assert.ok(pwaSource.includes("const LEGACY_STANDALONE_SESSION_KEYS = ['hongcal.analytics.standalone-session.v1'];"));
-assert.ok(pwaSource.includes("const REBRAND_NOTICE_KEY = 'bollsar.kinky-boots-7th-notice.v2';"));
+assert.ok(pwaSource.includes("const REBRAND_NOTICE_KEY = 'bollsar.kinky-boots-theme-update.v1';"));
+assert.ok(pwaSource.includes('킹키부츠 테마 업데이트!'));
+assert.ok(pwaSource.includes('킹키부츠 6연 테마가 새롭게 열렸어요! 7연 좌석배치도와 정산판도 개선되었어요.'));
 assert.ok(pwaSource.includes("if (readStorage(localStorage, REBRAND_NOTICE_KEY) !== '1')"));
 assert.equal(pwaSource.includes('???'), false);
 assert.ok(pwaSource.includes("if (modalMode === 'rebrand')"));
@@ -117,7 +119,8 @@ for (const readyState of ['loading', 'interactive', 'complete']) {
   for (const callback of callbacks) callback();
   assert.deepEqual(called,['initialized']);
 }
-assert.ok(swSource.includes("const CACHE_VERSION = 'v91';"));
+assert.ok(swSource.includes("const CACHE_VERSION = 'v96';"));
+assert.ok(swSource.includes("'./venues/seat-maps.js'"));
 assert.ok(swSource.includes("const CACHE_PREFIX = 'bollsar-';"));
 assert.ok(swSource.includes("const LEGACY_CACHE_PREFIXES = ['hongcal-', 'aebaeryeok-'];"));
 

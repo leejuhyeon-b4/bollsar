@@ -72,6 +72,8 @@ const migratedScopedUserStorageKey = (
       prefix
     );
 
+  if (ACTIVE_PRODUCTION_ID === 'kinky-boots-2024-2025-6th') return currentKey;
+
   migrateStorageValue(
     localStorage,
     currentKey,
@@ -151,6 +153,9 @@ function isTourPerf (perf) {
   return !!perf && !!perf.venue && perf.venue !== WORK.venue;
 }
 
+let selectedSeatVenue = SEAT_MAP.venue;
+const settlementSeatMap = () => (includeTour && seatMapForVenue(selectedSeatVenue)) || SEAT_MAP;
+
 function myRecords () {
   return MY_RECORDS
     .map(rec => ({ rec, perf: perfFromKey(rec.key) }))
@@ -167,10 +172,10 @@ const settlementPerformances = () => PERFS.filter(perf =>
 );
 const denominator = () => settlementPerformances().length;
 
-function seatVisitCounts (list) {
+function seatVisitCounts (list, seatMap = SEAT_MAP) {
   const map = new Map();
   list.forEach(({ perf, rec }) => {
-    if ((perf.venue || WORK.venue) !== SEAT_MAP.venue) return;
+    if ((perf.venue || WORK.venue) !== seatMap.venue) return;
     if (!rec.seat) return;
     map.set(rec.seat, (map.get(rec.seat) || 0) + 1);
   });
@@ -271,6 +276,11 @@ function headHTML () {
 function bodyHTML () {
   const list  = myRecords();
   const numer = list.length;
+  const map = settlementSeatMap();
+  const maps = [SEAT_MAP, ...Object.values(typeof TOUR_SEAT_VENUES === 'undefined' ? {} : TOUR_SEAT_VENUES).map(meta => meta.map).filter(Boolean)];
+  const mapPicker = maps.length > 1 ? `<select class="js-seat-venue" aria-label="좌석배치도 공연장">${maps
+    .filter(item => includeTour || item === SEAT_MAP)
+    .map(item => `<option value="${item.venue}"${item.venue === map.venue ? ' selected' : ''}>${item.venue}</option>`).join('')}</select>` : '';
 
   const pin = `<div class="st-pin">
     <span class="pin" aria-hidden="true">📌</span>
@@ -298,12 +308,12 @@ function bodyHTML () {
     ${tally}
     <div class="st-sec">
       <div class="st-sec-head st-map-head">
-        <span class="cnt">${SEAT_MAP.venue}</span>
+        <span class="cnt">${map.venue}</span>${mapPicker}
         ${paletteHTML()}
         <button type="button" class="np-btn sm js-map-overview">확대해서 보기</button>
       </div>
       ${slotsHTML()}
-      ${seatMapHTML(list)}${tourSeatsHTML(list)}
+      ${seatMapHTML(list,map)}${tourSeatsHTML(list)}
     </div>
     ${recordsHTML(list)}
     ${favoritePairsHTML(list)}
@@ -372,7 +382,7 @@ function tourSeatsHTML (list) {
 
   return [...groups.entries()].map(([venue, seats]) => {
     const items = [...seats.entries()].map(([id, count]) =>
-      `<div>${seatLabel(id)} · ${count}회</div>`
+      `<div>${seatLabel(id,seatMapForVenue(venue) || SEAT_MAP)} · ${count}회</div>`
     ).join('');
 
     return `<div class="st-sec">
@@ -384,14 +394,14 @@ function tourSeatsHTML (list) {
   }).join('');
 }
 
-function seatMapHTML (list) {
-  const counts = seatVisitCounts(list);
+function seatMapHTML (list, map = SEAT_MAP) {
+  const counts = seatVisitCounts(list,map);
   const aisleScale = .35;
-  const floorGrids = SEAT_MAP.floors.map(floor => {
+  const floorGrids = map.floors.map(floor => {
     const g = floorGrid(floor);
-    const occupied = new Set(floor.rows.flatMap(row => seatRowCells(floor, row).map(c => c.gc)));
+    const occupied = new Set(floor.rows.flatMap(row => [...seatRowCells(floor, row).map(c => c.gc), ...(row.accessible || [])]));
     const aisleCols = new Set(g.labelGc.slice(1, -1)
-      .flatMap(gc => Array.from({ length:AISLE_W }, (_, i) => gc + i)));
+      .flatMap(gc => Array.from({ length:AISLE_W }, (_, i) => gc + i)).concat(floor.spacerCols || []));
     const units = Array.from({ length:g.cols }, (_, i) =>
       occupied.has(i + 1) ? 1 : aisleCols.has(i + 1) ? aisleScale : 0)
       .reduce((sum, n) => sum + n, 0);
@@ -419,7 +429,7 @@ function seatMapHTML (list) {
         const n = counts.get(c.id) || 0;
         const fill = n ? visitHex(n) : null;
         const style = `grid-column:${c.gc}` + (fill ? `;background-color:${fill}` : '');
-        const label = `${seatLabel(c.id)}${n ? ' · ' + n + '회' : ''}`;
+        const label = `${seatLabel(c.id,map)}${n ? ' · ' + n + '회' : ''}`;
         const edges = [
           !current.has(c.gc + 1) && 'edge-r',
           !below?.has(c.gc) && 'edge-b',
@@ -431,7 +441,9 @@ function seatMapHTML (list) {
                   role="img" aria-label="${label}"
                 >${(n || +c.no % 5 === 0) ? c.no : ''}</span>`;
       }).join('');
-      return `<div class="seatrow" style="grid-template-columns:${tracks}">${labelsFor(row.r)}${cells}</div>`;
+      const accessible = (row.accessible || []).map(gc => `<span class="rl" style="grid-column:${gc}" role="img" aria-label="휠체어 위치 · 공식 도면에 좌석번호 미표기">♿</span>`).join('');
+      const headers = (row.headers || []).map(header => `<span class="rl" style="grid-column:${header.col}/span ${header.span}">${header.label}</span>`).join('');
+      return `<div class="seatrow" style="grid-template-columns:${tracks}">${labelsFor(row.label ?? row.r)}${cells}${accessible}${headers}</div>`;
     }).join('');
 
     return `<div class="st-floor">
@@ -441,7 +453,8 @@ function seatMapHTML (list) {
     </div>`;
   }).join('');
 
-  return `<div class="is-fit" style="--map-cols:${mapCols};--map-seats:${mapSeats};--map-aisles:${mapAisles}"><p class="map-hint">← 좌우로 밀어서 전체 보기 →</p><div class="seatmap-scroll"><div class="seatmaps">${floors}</div></div></div>`;
+  const note = map === SEAT_MAP ? '' : `<p class="map-hint">${map.note || '구역별 번호는 1번부터 시작합니다. 휠체어 위치는 도면에 번호가 없어 기록 선택에서 제외합니다.'}</p>`;
+  return `${note}<div class="is-fit" style="--map-cols:${mapCols};--map-seats:${mapSeats};--map-aisles:${mapAisles}"><p class="map-hint">← 좌우로 밀어서 전체 보기 →</p><div class="seatmap-scroll"><div class="seatmaps">${floors}</div></div></div>`;
 }
 
 /* ── 관극 기록 (실제로 본 회차 목록) ── */
@@ -450,7 +463,7 @@ function recordsHTML (list) {
     ? list.map(({ rec, perf }) => `<div class="rec-card">
         <div class="top">
           <span class="when">${perf.y}.${perf.m}.${perf.d} ${perf.t} · ${isTourPerf(perf) ? perf.venue : '서울'}</span>
-          <span class="seatinfo">${rec.seat ? seatLabel(rec.seat) : '좌석 미정'}</span>
+          <span class="seatinfo">${rec.seat ? seatLabel(rec.seat,seatMapForVenue(perf.venue || WORK.venue) || SEAT_MAP) : '좌석 미정'}</span>
         </div>
         <div class="cast">${castLine(perf)}</div>
         ${delMode ? `<button type="button" class="rec-x js-rec-del" data-key="${rec.key}" aria-label="이 기록 삭제">✕</button>` : ''}
@@ -581,9 +594,12 @@ function addRecordHTML () {
     return `<option value="${k}"${isTaken ? ' disabled' : ''}${k === newRecKey ? ' selected' : ''}>${p.y}.${p.m}.${p.d} ${p.t} · ${isTourPerf(p) ? p.venue : '서울'}${isTaken ? ' · 기록 있음' : ''}</option>`;
   }).join('');
 
-  const floor = floorById(newFloor) || SEAT_MAP.floors[0];
-  const row   = floor.rows.find(r => r.r === newRow) || floor.rows[0];
-  const seats = seatsInRow(floor, row);
+  const perf = opts.find(p => perfKey(p) === newRecKey) || opts.find(p => !taken.has(perfKey(p))) || opts[0];
+  const map = seatMapForVenue(perf.venue || WORK.venue) || SEAT_MAP;
+  const floor = floorById(newFloor,map) || map.floors[0];
+  const rows = seatChoiceRows(floor);
+  const row = rows.find(r => r.r === newRow) || rows[0];
+  const seats = row.seats;
 
   const opt = (v, label, on) => `<option value="${v}"${on ? ' selected' : ''}>${label}</option>`;
 
@@ -591,9 +607,9 @@ function addRecordHTML () {
     <p class="field-lbl">기록 추가</p>
     <div class="rec-add-row">
       <select class="js-rec-perf" aria-label="회차">${perfSel}</select>
-      <select class="js-nf" aria-label="층">${SEAT_MAP.floors.map(f => opt(f.id, f.label, f.id === floor.id)).join('')}</select>
-      <select class="js-nr" aria-label="열">${floor.rows.map(r => opt(r.r, r.r + '열', r.r === row.r)).join('')}</select>
-      <select class="js-nn" aria-label="번호">${seats.map(s => opt(s.no, s.no + '번', String(s.no) === String(newNo))).join('')}</select>
+      <select class="js-nf" aria-label="층">${map.floors.map(f => opt(f.id, f.label, f.id === floor.id)).join('')}</select>
+      <select class="js-nr" aria-label="열·구역">${rows.map(r => opt(r.r, r.label, r.r === row.r)).join('')}</select>
+      <select class="js-nn" aria-label="번호">${seats.map(s => opt(s.no, s.label + '번', String(s.no) === String(newNo))).join('')}</select>
       <button type="button" class="np-btn sm js-rec-add">＋ 담기</button>
     </div>
   </div>`;
@@ -628,12 +644,14 @@ function settlementExportFrame () {
   if (settlementExportFramePromise) return settlementExportFramePromise;
   settlementExportFramePromise = new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');
-    if (!['elisabeth-2026-6th','kinky-boots-2025-2026-7th'].includes(WORK.id)) {
+    if (!['elisabeth-2026-6th','kinky-boots-2025-2026-7th','kinky-boots-2024-2025-6th'].includes(WORK.id)) {
       throw Error('Unsupported settlement production');
     }
     const exportPage = WORK.id === 'elisabeth-2026-6th'
       ? 'themes/elisabeth-2026-6th-lucheni/settlement/export.html'
-      : 'settlement-export.html';
+      : WORK.id === 'kinky-boots-2024-2025-6th'
+        ? 'themes/kinky-boots-2024-2025-6th-lola/settlement/export.html'
+        : 'settlement-export.html';
     const exportParams = new URLSearchParams({v:'kinky-resume-v12',production:WORK.id});
     if (developerPortraitEditing) exportParams.set('editPhotos','1');
     frame.src = exportPage+'?'+exportParams;
@@ -684,7 +702,7 @@ async function previewSettlementImage (button) {
       watched:recordsMatchingFix(records, fix).length,
       total:performances.filter(perf => Object.entries(fix).every(([role, actor]) => perf.cast[role] === actor)).length
     }));
-    target.setSettlementPreview({ visitColors:{ ...visitColors }, records, performances, includeTour });
+    target.setSettlementPreview({ visitColors:{ ...visitColors }, records, performances, includeTour, seatVenue:settlementSeatMap().venue });
     target.setPairCombinations(pairs);
     const blob = await target.exportSettlementPng();
     const url = URL.createObjectURL(blob);
@@ -707,6 +725,13 @@ async function previewSettlementImage (button) {
    이벤트 바인딩
    ═══════════════════════════════════════════════════════════ */
 function bind () {
+  const venuePicker = $('.js-seat-venue');
+  if (venuePicker) venuePicker.addEventListener('change', () => {
+    if (!seatMapForVenue(venuePicker.value)) return;
+    selectedSeatVenue = venuePicker.value;
+    seatMapCentered = false;
+    render();
+  });
   const pin = $('.js-pin');
   if (pin) pin.addEventListener('click', () => {
     hongOnly = !hongOnly; pairFix = {};
@@ -724,6 +749,7 @@ function bind () {
   const tourToggle = $('.js-include-tour');
   if (tourToggle) tourToggle.addEventListener('change', () => {
     includeTour = tourToggle.checked;
+    if (!includeTour) selectedSeatVenue = SEAT_MAP.venue;
     newRecKey = null;
     pairFix = {};
     render();
@@ -731,7 +757,7 @@ function bind () {
   const overview = $('#mapOverview');
   const overviewOpen = $('.js-map-overview');
   if (overviewOpen) overviewOpen.addEventListener('click', () => {
-    overview.querySelector('.map-overview-content').innerHTML = seatMapHTML(myRecords());
+    overview.querySelector('.map-overview-content').innerHTML = seatMapHTML(myRecords(), settlementSeatMap());
     overview.showModal();
     requestAnimationFrame(() => setMapOverviewZoom(1, true));
   });
@@ -776,11 +802,13 @@ function bind () {
   const recPerf = $('.js-rec-perf');
   if (recPerf) {
     const updateAddSeatFields = () => {
-      const tourSelected = isTourPerf(perfFromKey(recPerf.value));
+      const selectedPerf = perfFromKey(recPerf.value);
+      const tourSelected = isTourPerf(selectedPerf);
+      const hasMap = !!selectedPerf && !!seatMapForVenue(selectedPerf.venue || WORK.venue);
 
       ['.js-nf', '.js-nr', '.js-nn'].forEach(selector => {
         const control = $(selector);
-        if (control) control.disabled = tourSelected;
+        if (control) control.disabled = tourSelected && !hasMap;
       });
 
       const form = recPerf.closest('.rec-add');
@@ -793,15 +821,17 @@ function bind () {
         form.appendChild(hint);
       }
 
-      hint.textContent = tourSelected
-        ? '지방 회차는 여기서 먼저 기록을 추가하고, 스케줄 탭에서 해당 공연장 좌석을 선택해 주세요.'
-        : '';
-      hint.hidden = !tourSelected;
+      hint.textContent = !tourSelected || hasMap ? ''
+        : typeof TOUR_SEAT_VENUES !== 'undefined' && TOUR_SEAT_VENUES[selectedPerf.venue]
+          ? '지방 회차는 여기서 먼저 기록을 추가하고, 스케줄 탭에서 해당 공연장 좌석을 선택해 주세요.'
+          : '이 공연장은 좌석 정보가 아직 등록되지 않아 관극 기록만 저장합니다.';
+      hint.hidden = !tourSelected || hasMap;
     };
 
     recPerf.addEventListener('change', e => {
       newRecKey = e.target.value;
-      updateAddSeatFields();
+      newFloor = '1'; newRow = null; newNo = null;
+      render();
     });
 
     updateAddSeatFields();
@@ -821,9 +851,12 @@ function bind () {
     if (!key || MY_RECORDS.some(x => x.key === key)) return;
     const selectedPerf = perfFromKey(key);
     if (!selectedPerf) return;
-    const seat = !isTourPerf(selectedPerf) && f && r && n
-      ? seatId(f, r, n)
-      : null;
+    const venue = selectedPerf.venue || WORK.venue;
+    const map = seatMapForVenue(venue);
+    const floor = map && floorById(f,map);
+    const seat = floor ? seatChoiceRows(floor).find(row => row.r === r)?.seats.find(seat => String(seat.no) === n)?.id || null : null;
+    const meta = typeof TOUR_SEAT_VENUES !== 'undefined' && TOUR_SEAT_VENUES[venue];
+    if (!seat && (meta?.code === 'SEJ' || (map?.strict && n))) return;
     MY_RECORDS.push({ key, seat });
     track('add_record', { has_seat:!!seat, source:'settlement' });
     saveRecords();

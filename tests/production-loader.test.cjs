@@ -6,7 +6,8 @@ const {test} = require('node:test');
 const source = fs.readFileSync('production-loader.js', 'utf8');
 const productions = {
   'elisabeth-2026-6th': 'elisabeth-2026-6th-lucheni',
-  'kinky-boots-2025-2026-7th': 'kinky-boots-2025-2026-7th-lola'
+  'kinky-boots-2025-2026-7th': 'kinky-boots-2025-2026-7th-lola',
+  'kinky-boots-2024-2025-6th': 'kinky-boots-2024-2025-6th-lola',
 };
 
 async function boot(page, query = '', saved, failPath) {
@@ -53,6 +54,7 @@ for (const [production, theme] of Object.entries(productions)) {
       assert.deepEqual(loaded.filter(x => x.tag === 'link').map(x => x.href), styles);
       const scripts = [
         `productions/${production}/data/schedule.js`,
+        'venues/seat-maps.js',
         `productions/${production}/data/seat-map.js`, 'data.js', 'theme-registry.js'
       ];
       if (page === 'schedule') scripts.push(`${base}/scheduletab/view.js`);

@@ -33,3 +33,12 @@
 @media (max-width:600px) {
   .rec-add .js-rec-perf { width:100%; max-width:280px; min-width:0; }
 }
+
+.is-fit { --seatmap-background:#E9DCD6; background-color:var(--seatmap-background); }
+.is-fit .seatmap { background-color:var(--seatmap-background); }
+
+/* Reserve real aisle width instead of shrinking seats or collapsing wide maps. */
+#wrap .is-fit { --map-w:max(600px, calc(var(--map-seats) * 11px + var(--map-aisles) * 4px)); }
+#wrap .is-fit .seatmap-scroll { margin-inline:0; overflow-x:auto; }
+#wrap .is-fit .seatmap { --seat:11px; --seat-h:12px; }
+#wrap .is-fit .map-hint { display:block; }

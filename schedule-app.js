@@ -401,122 +401,6 @@ function openSheet (p) {
         fill(noEl, snmSeatNumbers(floorEl.value, zoneEl.value, rowEl.value), '번');
       });
     }
-    if (meta.code === 'YSU') {
-      const rowEl = body.querySelector('.js-tour-row');
-      const noEl = body.querySelector('.js-tour-no');
-
-      const fill = (el, values, suffix = '') => {
-        el.innerHTML = values.map(v =>
-          `<option value="${v}">${v}${suffix}</option>`
-        ).join('');
-      };
-
-      floorEl.addEventListener('change', () => {
-        const zones = ysuZones(floorEl.value);
-
-        fill(zoneEl, zones);
-
-        const rows = ysuRows(
-          floorEl.value,
-          zoneEl.value
-        );
-
-        fill(rowEl, rows, '열');
-
-        fill(
-          noEl,
-          ysuSeatNumbers(
-            floorEl.value,
-            zoneEl.value,
-            rowEl.value
-          ),
-          '번'
-        );
-      });
-
-      zoneEl.addEventListener('change', () => {
-        const rows = ysuRows(
-          floorEl.value,
-          zoneEl.value
-        );
-
-        fill(rowEl, rows, '열');
-
-        fill(
-          noEl,
-          ysuSeatNumbers(
-            floorEl.value,
-            zoneEl.value,
-            rowEl.value
-          ),
-          '번'
-        );
-      });
-
-      rowEl.addEventListener('change', () => {
-        fill(
-          noEl,
-          ysuSeatNumbers(
-            floorEl.value,
-            zoneEl.value,
-            rowEl.value
-          ),
-          '번'
-        );
-      });
-    }
-    if (meta.code === 'JJO') {
-      const noEl = body.querySelector('.js-tour-no');
-
-      const refreshNumbers = () => {
-        const numbers = jjoSeatNumbers(floorEl.value, zoneEl.value);
-        noEl.innerHTML = numbers.map(n =>
-          `<option value="${n}">${n}번</option>`
-        ).join('');
-      };
-
-      floorEl.addEventListener('change', refreshNumbers);
-      zoneEl.addEventListener('change', refreshNumbers);
-    }
-    if (meta.code === 'YIN') {
-      const rowEl = body.querySelector('.js-tour-row');
-      const noEl = body.querySelector('.js-tour-no');
-
-      const fill = (el, values, suffix = '') => {
-        el.innerHTML = values.map(v =>
-          `<option value="${v}">${v}${suffix}</option>`
-        ).join('');
-      };
-
-      const refreshNumber = () => {
-        fill(
-          noEl,
-          yinSeatNumbers(
-            floorEl.value,
-            zoneEl.value,
-            rowEl.value
-          ),
-          '번'
-        );
-      };
-
-      const refreshRows = () => {
-        fill(
-          rowEl,
-          yinRows(floorEl.value, zoneEl.value),
-          '열'
-        );
-        refreshNumber();
-      };
-
-      floorEl.addEventListener('change', () => {
-        fill(zoneEl, yinZones(floorEl.value));
-        refreshRows();
-      });
-
-      zoneEl.addEventListener('change', refreshRows);
-      rowEl.addEventListener('change', refreshNumber);
-    }
     if (meta.code === 'DGU') {
       const rowEl = body.querySelector('.js-tour-row');
       const noEl = body.querySelector('.js-tour-no');
@@ -643,27 +527,20 @@ function openSheet (p) {
       ) return;
 
       const zoneOK = /^[A-Za-z0-9가-힣_-]{1,12}$/.test(zone);
-      const jjoValid = meta.code !== 'JJO' ||
-        (row === 1 && jjoSeatNumbers(floor, zone).includes(no));
-      const validSeatNo = meta.code === 'JJO'
-        ? jjoSeatNumbers(floor, zone).includes(no)
-        : meta.code === 'GWJ'
-          ? row === 1 && gwjSeatNumbers(floor, zone).includes(no)
-          : numberOK(no);
+      const validSeatNo = meta.code === 'GWJ'
+        ? row === 1 && gwjSeatNumbers(floor, zone).includes(no)
+        : numberOK(no);
 
       const goyangOK = meta.code !== 'GOY' ||
         (floor <= 4 &&
           (['A','B','C'].includes(zone) ||
            (floor === 1 && zone === 'OP')));
 
-      const ysuOK = meta.code !== 'YSU' ||
-        ysuSeatNumbers(floor, zone, row).includes(no);
-
       const snmOK = meta.code !== 'SNM' ||
         snmSeatNumbers(floor, zone, row).includes(no);
 
       if (!Number.isSafeInteger(floor) || floor < 1 || floor > 9 ||
-          !zoneOK || !numberOK(row) || !validSeatNo || !jjoValid || !goyangOK || !snmOK || !ysuOK) {
+          !zoneOK || !numberOK(row) || !validSeatNo || !goyangOK || !snmOK) {
         alert('층·구역·열·번호를 확인해 주세요.');
         return;
       }
@@ -717,6 +594,12 @@ function toggleCheck (p) {
 function setSeatForPerf (p, seatId) {
   const rec = MY_RECORDS.find(r => r.key === perfKey(p));
   if (!rec) return;
+  const venue = p.venue || WORK.venue;
+  const meta = typeof TOUR_SEAT_VENUES !== 'undefined' && TOUR_SEAT_VENUES[venue];
+  const map = seatMapForVenue(venue);
+  if ((map?.strict || ['GOY','SEJ'].includes(meta?.code)) && seatId !== null) {
+    if (!map?.floors.some(f => seatChoiceRows(f).some(r => r.seats.some(s => s.id === seatId)))) return;
+  }
   rec.seat = seatId;
   track('set_seat', { has_seat:!!seatId });
   saveRecords();
@@ -843,308 +726,6 @@ function seongnamSeatSelectHTML(rec) {
       ${options(numbers, no, '번')}
     </select>
     <button type="button" class="np-btn solid js-tour-save">저장</button>
-  </div>`;
-}
-/* GS칼텍스 예울마루 대극장.
-   1층 OA/OB/OC 포함.
-   판매 여부와 관계없이 좌석 선택을 제한하지 않는다.
-   일반석 번호 범위는 기존 여수 작업 기준을 사용한다. */
-
-function ysuZones(floor) {
-  const f = String(floor);
-
-  if (f === '1') {
-    return ['OA','OB','OC','A','B','C'];
-  }
-
-  if (f === '2') {
-    return ['A','B','C'];
-  }
-
-  return [];
-}
-
-function ysuRows(floor, zone) {
-  const f = String(floor);
-
-  if (!ysuZones(f).includes(zone)) return [];
-
-  // OP석: OA / OB / OC 모두 1~3열
-  if (f === '1' && ['OA','OB','OC'].includes(zone)) {
-    return [1,2,3];
-  }
-
-  const max = f === '1'
-    ? (zone === 'B' ? 19 : 18)
-    : 14;
-
-  return Array.from(
-    {length:max},
-    (_, i) => i + 1
-  );
-}
-
-function ysuSeatNumbers(floor, zone, row) {
-  const f = String(floor);
-  const r = Number(row);
-
-  if (!ysuRows(f, zone).includes(r)) return [];
-
-  // =====================================
-  // OP석 총 73석
-  //
-  // OA: 3 + 6 + 7 = 16석
-  // OB: 14 + 13 + 14 = 41석
-  // OC: 3 + 6 + 7 = 16석
-  // =====================================
-
-  if (f === '1' && ['OA','OB','OC'].includes(zone)) {
-    const limits = zone === 'OB'
-      ? [14,13,14]
-      : [3,6,7];
-
-    const max = limits[r - 1];
-
-    return Array.from(
-      {length:max},
-      (_, i) => i + 1
-    );
-  }
-
-  // 1층 일반석 좌우 구역
-  const side1 = [
-    8,8,9,9,10,10,10,11,11,
-    12,12,12,12,12,12,12,12,12
-  ];
-
-  // 2층 일반석 좌우 구역
-  const side2 = [
-    5,6,6,5,5,6,5,5,6,6,6,5,6,5
-  ];
-
-  if (f === '1' && zone === 'B' && r === 19) {
-    return [1,2,13,14];
-  }
-
-  const max = zone === 'B'
-    ? (f === '1' ? 14 : 10)
-    : (f === '1' ? side1[r - 1] : side2[r - 1]);
-
-  if (!max) return [];
-
-  // 판매보류 여부로 좌석을 제거하지 않음
-  return Array.from(
-    {length:max},
-    (_, i) => i + 1
-  );
-}
-
-function yeosuSeatSelectHTML(rec) {
-  const saved = String(rec.seat || '').match(
-    /^TV:YSU:([12]):(OA|OB|OC|[ABC]):(\d+):(\d+)$/
-  );
-
-  const floor = saved ? saved[1] : '1';
-
-  const zone = saved &&
-    ysuZones(floor).includes(saved[2])
-      ? saved[2]
-      : 'B';
-
-  const rows = ysuRows(floor, zone);
-
-  const row = saved &&
-    rows.includes(Number(saved[3]))
-      ? Number(saved[3])
-      : rows[0];
-
-  const numbers = ysuSeatNumbers(floor, zone, row);
-
-  const no = saved &&
-    numbers.includes(Number(saved[4]))
-      ? Number(saved[4])
-      : numbers[0];
-
-  const options = (values, selected, suffix = '') =>
-    values.map(v =>
-      `<option value="${v}"${String(v) === String(selected) ? ' selected' : ''}>${v}${suffix}</option>`
-    ).join('');
-
-  return `<div class="np-seatsel">
-    <span class="lbl">여수 좌석</span>
-
-    <select class="js-tour-floor" aria-label="층">
-      ${options(['1','2'], floor, '층')}
-    </select>
-
-    <select class="js-tour-zone" aria-label="구역">
-      ${options(ysuZones(floor), zone)}
-    </select>
-
-    <select class="js-tour-row" aria-label="열">
-      ${options(rows, row, '열')}
-    </select>
-
-    <select class="js-tour-no" aria-label="번호">
-      ${options(numbers, no, '번')}
-    </select>
-
-    <button type="button"
-      class="np-btn solid js-tour-save">저장</button>
-
-  </div>`;
-}
-/* 한국소리문화의전당 모악당 — 전주.
-   OP석 제외.
-   좌석번호는 블록 내 연속 번호를 사용한다.
-   저장 ID의 row=1은 호환용이며 실제 1열을 뜻하지 않는다.
-   판매등급과 공연별 판매보류 여부는 적용하지 않는다. */
-
-const JJO_SEAT_MAX = Object.freeze({
-  '1': { A:192, B:219, C:219, D:219, E:192 },
-  '2': { A:129, B:94,  C:129, D:94,  E:129 },
-  '3': { A:82,  B:64,  C:82,  D:58,  E:84  }
-});
-
-function jjoSeatNumbers(floor, block) {
-  const max = JJO_SEAT_MAX[String(floor)]?.[block] || 0;
-  return Array.from({length:max}, (_, i) => i + 1);
-}
-
-function jeonjuSeatSelectHTML(rec) {
-  const saved = String(rec.seat || '').match(
-    /^TV:JJO:([1-3]):([A-E]):1:(\d{1,3})$/
-  );
-
-  const floor = saved ? saved[1] : '1';
-  const block = saved ? saved[2] : 'C';
-  const numbers = jjoSeatNumbers(floor, block);
-  const number = saved && numbers.includes(Number(saved[3]))
-    ? Number(saved[3]) : numbers[0];
-
-  const options = (items, selected, suffix = '') =>
-    items.map(v =>
-      `<option value="${v}"${String(v) === String(selected) ? ' selected' : ''}>${v}${suffix}</option>`
-    ).join('');
-
-  return `<div class="np-seatsel">
-    <span class="lbl">전주 좌석</span>
-
-    <select class="js-tour-floor" aria-label="층">
-      ${options(['1','2','3'], floor, '층')}
-    </select>
-
-    <select class="js-tour-zone" aria-label="블록">
-      ${options(['A','B','C','D','E'], block, '블록')}
-    </select>
-
-    <input type="hidden" class="js-tour-row" value="1">
-
-    <select class="js-tour-no" aria-label="좌석번호">
-      ${options(numbers, number, '번')}
-    </select>
-
-    <button type="button" class="np-btn solid js-tour-save">저장</button>
-
-  </div>`;
-}
-/* 용인포은아트홀 2025년 이후 구역 구조.
-   일반석 열/번호 범위는 임시 입력 범위이며
-   실제 개별 좌석번호와 1:1 대조되지는 않았다.
-   공연별 판매 상태는 좌석 선택을 제한하지 않는다. */
-
-function yinZones(floor) {
-  if (String(floor) === '1') {
-    return ['OP', 'A', 'B', 'C'];
-  }
-  if (String(floor) === '2') {
-    return ['L1', 'L2', 'D', 'E', 'F', 'R1', 'R2'];
-  }
-  return [];
-}
-
-function yinRows(floor, zone) {
-  const f = String(floor);
-  if (!yinZones(f).includes(zone)) return [];
-
-  if (zone === 'OP') return [1, 2, 3];
-
-  // 측면석은 저장 형식 호환을 위해 row=1 사용
-  if (/^[LR][12]$/.test(zone)) return [1];
-
-  // 일반석 임시 입력 범위
-  const max = f === '1' ? 24 : 14;
-  return Array.from({length:max}, (_, i) => i + 1);
-}
-
-function yinSeatNumbers(floor, zone, row) {
-  const f = String(floor);
-  const r = Number(row);
-
-  if (!yinRows(f, zone).includes(r)) return [];
-
-  // OP 74석: 3개 열
-  if (f === '1' && zone === 'OP') {
-    const max = [23, 24, 27][r - 1];
-    return Array.from({length:max}, (_, i) => i + 1);
-  }
-
-  // 측면석은 현재 개별 번호 도면 검증 전
-  if (f === '2' && /^[LR][12]$/.test(zone)) {
-    return Array.from({length:16}, (_, i) => i + 1);
-  }
-
-  // 일반석은 넓은 임시 선택 범위
-  return Array.from({length:50}, (_, i) => i + 1);
-}
-
-function yonginSeatSelectHTML(rec) {
-  const saved = String(rec.seat || '').match(
-    /^TV:YIN:([12]):(OP|[A-F]|L1|L2|R1|R2):(\d+):(\d+)$/
-  );
-
-  const floor = saved ? saved[1] : '1';
-
-  const zone = saved && yinZones(floor).includes(saved[2])
-    ? saved[2] : 'B';
-
-  const rows = yinRows(floor, zone);
-
-  const row = saved && rows.includes(Number(saved[3]))
-    ? Number(saved[3]) : rows[0];
-
-  const numbers = yinSeatNumbers(floor, zone, row);
-
-  const no = saved && numbers.includes(Number(saved[4]))
-    ? Number(saved[4]) : numbers[0];
-
-  const options = (values, current, suffix = '') =>
-    values.map(v =>
-      `<option value="${v}"${String(v) === String(current) ? ' selected' : ''}>${v}${suffix}</option>`
-    ).join('');
-
-  return `<div class="np-seatsel">
-    <span class="lbl">용인 좌석</span>
-
-    <select class="js-tour-floor" aria-label="층">
-      ${options(['1','2'], floor, '층')}
-    </select>
-
-    <select class="js-tour-zone" aria-label="구역">
-      ${options(yinZones(floor), zone)}
-    </select>
-
-    <select class="js-tour-row" aria-label="열">
-      ${options(rows, row, '열')}
-    </select>
-
-    <select class="js-tour-no" aria-label="번호">
-      ${options(numbers, no, '번')}
-    </select>
-
-    <button type="button"
-      class="np-btn solid js-tour-save">저장</button>
-
   </div>`;
 }
 /* 계명아트센터 — 대구.
@@ -1494,10 +1075,7 @@ function tourSeatSelectHTML (rec, p) {
   if (code === 'BSN') return busanSeatSelectHTML(rec);
   if (code === 'GWJ') return gwjSeatSelectHTML(rec);
   if (code === 'DGU') return daeguSeatSelectHTML(rec);
-  if (code === 'YIN') return yonginSeatSelectHTML(rec);
-  if (code === 'JJO') return jeonjuSeatSelectHTML(rec);
   if (code === 'SNM') return seongnamSeatSelectHTML(rec);
-  if (code === 'YSU') return yeosuSeatSelectHTML(rec);
   const saved = String(rec.seat || '');
   let found = saved.match(/^TV:([A-Z]{3}):([1-9]):([A-Za-z0-9가-힣_-]{1,12}):(\d{1,2}):(\d{1,2})$/);
 
@@ -1551,39 +1129,54 @@ function tourSeatSelectHTML (rec, p) {
 
 function seatSelectHTML (rec, p) {
   const venue = p.venue || WORK.venue;
-  if (venue !== SEAT_MAP.venue) return tourSeatSelectHTML(rec, p);
-  const w = rec.seat ? seatWhere(rec.seat) : null;
-  const floor = floorById(w ? w.fid : '1') || SEAT_MAP.floors[0];
-  const row   = floor.rows.find(r => r.r === (w && w.rlab)) || floor.rows[0];
-  const seats = seatsInRow(floor, row);
-  const curNo = rec.seat ? String(rec.seat).split('-')[2] : null;
+  const map = seatMapForVenue(venue);
+  if (!map) return tourSeatSelectHTML(rec, p);
+  const savedSeat = String(rec.seat || '');
+  const floor = floorById(savedSeat.startsWith('TV:') ? savedSeat.split(':')[2] : savedSeat.split('-')[0],map) || map.floors[0];
+  const rows = seatChoiceRows(floor);
+  const row = rows.find(row => row.seats.some(seat => seat.id === rec.seat)) || rows[0];
+  const seats = row.seats;
+  const meta = typeof TOUR_SEAT_VENUES !== 'undefined' && TOUR_SEAT_VENUES[venue];
+  const requiresKnownSeat = map.strict || ['GOY','SEJ'].includes(meta?.code);
+  const unverified = savedSeat && requiresKnownSeat &&
+    !map.floors.some(f => seatChoiceRows(f).some(r => r.seats.some(s => s.id === savedSeat)));
+  const needsChoice = requiresKnownSeat && (!savedSeat || unverified);
+  const placeholder = needsChoice ? `<option value="" selected>${unverified ? '기존 좌석 확인 필요' : '좌석 선택'}</option>` : '';
 
   const opt = (v, label, on) => `<option value="${v}"${on ? ' selected' : ''}>${label}</option>`;
 
   return `<div class="np-seatsel">
     <span class="lbl">좌석</span>
-    <select class="js-sf" aria-label="층">${
-      SEAT_MAP.floors.map(f => opt(f.id, f.label, f.id === floor.id)).join('')}</select>
-    <select class="js-sr" aria-label="열">${
-      floor.rows.map(r => opt(r.r, r.r + '열', r.r === row.r)).join('')}</select>
-    <select class="js-sn" aria-label="번호">${
-      seats.map(s => opt(s.no, s.no + '번', String(s.no) === curNo)).join('')}</select>
+    ${unverified ? '<span role="status">기존 좌석은 보존했습니다. 티켓 확인 후 층부터 다시 선택해 주세요.</span>' : ''}
+    <select class="js-sf" aria-label="층">${placeholder}${
+      map.floors.map(f => opt(f.id, f.label, !needsChoice && f.id === floor.id)).join('')}</select>
+    <select class="js-sr" aria-label="열">${placeholder}${
+      rows.map(r => opt(r.r, r.label, !needsChoice && r.r === row.r)).join('')}</select>
+    <select class="js-sn" aria-label="번호">${placeholder}${
+      seats.map(s => opt(s.no, s.label + '번', !needsChoice && s.id === rec.seat)).join('')}</select>
   </div>`;
 }
 
 /* 선택이 바뀌면 그 자리를 기록에 바로 반영하고 시트를 다시 그린다.
    floor/row 가 바뀌면 하위 목록이 달라지므로 첫 좌석으로 맞춰 준다. */
 function applySeatSelect (perf, changed) {
-  if ((perf.venue || WORK.venue) !== SEAT_MAP.venue) return;
+  const venue = perf.venue || WORK.venue;
+  const map = seatMapForVenue(venue);
+  if (!map) return;
   const fid = $('.js-sf').value;
-  const floor = floorById(fid);
-  let rlab = $('.js-sr').value;
-  if (changed === 'floor' || !floor.rows.some(r => r.r === rlab)) rlab = floor.rows[0].r;
-  const row = floor.rows.find(r => r.r === rlab);
-  const seats = seatsInRow(floor, row);
-  let no = $('.js-sn').value;
-  if (changed !== 'no' || !seats.some(s => String(s.no) === no)) no = seats[0].no;
-  setSeatForPerf(perf, seatId(fid, rlab, no));
+  const floor = floorById(fid,map);
+  if (!floor) return;
+  const rows = seatChoiceRows(floor);
+  const meta = typeof TOUR_SEAT_VENUES !== 'undefined' && TOUR_SEAT_VENUES[venue];
+  const exact = map.strict || meta?.code === 'SEJ';
+  const row = changed === 'floor' ? rows[0] : rows.find(r => r.r === $('.js-sr').value);
+  if (exact && !row) return;
+  const seats = (row || rows[0]).seats;
+  const selected = changed === 'no'
+    ? seats.find(s => String(s.no) === $('.js-sn').value) || (exact ? null : seats[0])
+    : seats[0];
+  if (!selected) return;
+  setSeatForPerf(perf, selected.id);
   const np = perfFromKey(sheetKey);
   if (np) openSheet(np);
 }

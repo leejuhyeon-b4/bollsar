@@ -44,7 +44,7 @@ test('the drama, Christmas concert and unchanged universe show appear only with 
     events:[{ label:'헐리우드 인 크리스마스 2026', verified:true }]
   });
   assert.equal(run('hongPerfs().filter(p => p.special).length'), 3);
-  for (const production of ['kinky-boots-2025-2026-7th', 'aladdin-2024-2025-1st']) {
+  for (const production of ['kinky-boots-2025-2026-7th', 'kinky-boots-2024-2025-6th']) {
     run(`WORK.id = '${production}'`);
     assert.equal(run('specialEventsForActiveProduction().length'), 0);
     assert.equal(run('hongPerfs().some(p => p.special)'), false);
@@ -73,7 +73,7 @@ test('Christmas concert has no images or save controls and links to the verified
 });
 
 test('calendar navigation reaches the December special without extending production or settlement dates', () => {
-  for (const production of ['elisabeth-2026-6th', 'kinky-boots-2025-2026-7th', 'aladdin-2024-2025-1st']) {
+  for (const production of ['elisabeth-2026-6th', 'kinky-boots-2025-2026-7th', 'kinky-boots-2024-2025-6th']) {
     const { context, run } = fixture();
     run(`WORK.id = '${production}'`);
     vm.runInContext(schedule.slice(schedule.indexOf('const todayMonthIndex ='), schedule.indexOf('let showPast =')), context);
@@ -130,7 +130,7 @@ test('special schedule display leaves performances, records, actor counts, seats
     denominator:denominator(), pngPerformances:settlementPerformances(), pngRecords:myRecords(),
     seats:Array.from(seatVisitCounts(myRecords()))
   })`));
-  run("WORK.id = 'aladdin-2024-2025-1st'");
+  run("WORK.id = 'kinky-boots-2024-2025-6th'");
   const before = snapshot();
   run("WORK.id = 'elisabeth-2026-6th'; hongPerfs().forEach(p => { if(p.special) sheetHTML(p); })");
   assert.deepEqual(snapshot(), before);

@@ -37,6 +37,16 @@
         'themes/kinky-boots-2025-2026-7th-lola/settlement/export.css',
       settlementExportBackground:
         'themes/kinky-boots-2025-2026-7th-lola/assets/settlement/kinky-resume-paper-v3.png'
+    }),
+    Object.freeze({
+      id: 'kinky-boots-2024-2025-6th-lola',
+      productionId: 'kinky-boots-2024-2025-6th',
+      shortLabel: '롤라 · 킹키부츠 6연',
+      fullLabel: '롤라 · 킹키부츠 6연',
+      scheduleView: 'themes/kinky-boots-2024-2025-6th-lola/scheduletab/view.js',
+      fonts: 'themes/elisabeth-2026-6th-lucheni/fonts/fonts.css',
+      settlementExportStylesheet: 'themes/kinky-boots-2024-2025-6th-lola/settlement/export.css',
+      settlementExportBackground: 'themes/kinky-boots-2025-2026-7th-lola/assets/settlement/kinky-resume-paper-v3.png'
     })
   ]);
 

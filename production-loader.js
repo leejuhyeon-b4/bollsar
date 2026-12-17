@@ -2,7 +2,8 @@
   const page = document.currentScript.dataset.page;
   const themes = {
     'elisabeth-2026-6th': 'elisabeth-2026-6th-lucheni',
-    'kinky-boots-2025-2026-7th': 'kinky-boots-2025-2026-7th-lola'
+    'kinky-boots-2025-2026-7th': 'kinky-boots-2025-2026-7th-lola',
+    'kinky-boots-2024-2025-6th': 'kinky-boots-2024-2025-6th-lola'
   };
   const requested = new URLSearchParams(location.search).get('production');
   let saved;
@@ -10,7 +11,7 @@
   const id = Object.hasOwn(themes, requested) ? requested
     : Object.hasOwn(themes, saved) ? saved : 'elisabeth-2026-6th';
   const theme = `themes/${themes[id]}`;
-  const kinky = id === 'kinky-boots-2025-2026-7th';
+  const kinky = id === 'kinky-boots-2025-2026-7th' || id === 'kinky-boots-2024-2025-6th';
   try { localStorage.setItem('bollsar.production.v1', id); } catch (_) {}
 
   window.BollsarProduction = {
@@ -46,6 +47,7 @@
     if (page === 'settlement' && kinky) await load(`${theme}/settlement/theme.css`, true);
     if (page === 'schedule' && kinky) await load(`${theme}/scheduletab/lola-viewer.css`, true);
     await load(`productions/${id}/data/schedule.js`);
+    await load('venues/seat-maps.js');
     await load(`productions/${id}/data/seat-map.js`);
     await load('data.js');
     await load('theme-registry.js');

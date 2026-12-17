@@ -204,6 +204,7 @@ const recordsStorageKey = user =>
 
 function migratedRecordsStorageKey (user = AUTH_USER) {
   const currentKey = recordsStorageKey(user);
+  if (ACTIVE_PRODUCTION_ID === 'kinky-boots-2024-2025-6th') return currentKey;
 
   migrateStorageValue(
     localStorage,
@@ -439,16 +440,57 @@ const ZONE_KEYS = { L:['L'], C:['C', 'C2', 'C3'], R:['R'] };
 
 /* 한 열의 좌석 전체 (좌·중앙·우 순) */
 const seatsInRow = (floor, row) =>
-  ['L', 'C', 'C2', 'C3', 'R'].flatMap(b => seatRun(row[b], floor.aisles));
+  row.seats || ['L', 'C', 'C2', 'C3', 'R'].flatMap(b => seatRun(row[b], floor.aisles));
 
-const floorById = id => SEAT_MAP.floors.find(f => f.id === id);
+const seatMapForVenue = venue => venue === SEAT_MAP.venue ? SEAT_MAP
+  : typeof TOUR_SEAT_VENUES !== 'undefined' ? TOUR_SEAT_VENUES[venue]?.map || null : null;
+const floorById = (id, map = SEAT_MAP) => map.floors.find(f => f.id === id);
+
+/* Block-local numbers need distinct stored IDs while selectors keep the official zone/row labels. */
+function seatChoiceRows (floor) {
+  if (!floor.rows.some(row => row.seats)) return floor.rows.map(row => ({
+    r:row.r, label:row.r + '열', seats:seatsInRow(floor,row).map(seat => ({
+      id:seatId(floor.id,row.r,seat.no), no:String(seat.no), label:String(seat.no)
+    }))
+  })).filter(row => row.seats.length);
+  const groups = new Map();
+  for (const row of floor.rows) for (const seat of row.seats) {
+    const key = seat.zone + '|' + seat.row;
+    if (!groups.has(key)) groups.set(key, {
+      r:key, label:seat.rowLabel || seat.zone + (seat.row ? `구역 ${seat.row}열` : ''), seats:[]
+    });
+    const id = seat.id || seatId(floor.id,row.r,seat.no);
+    groups.get(key).seats.push({ id, no:id, label:seat.label });
+  }
+  return [...groups.values()].map(group => ({ ...group, seats:group.seats.sort((a,b) => Number(a.label)-Number(b.label)) }));
+}
 
 /* 좌석 id ↔ 사람이 읽는 이름 */
 const seatId    = (floorId, row, no) => `${floorId}-${row}-${no}`;
-const seatLabel = id => {
+const seatLabel = (id, map = SEAT_MAP) => {
   const text = String(id || '');
+  if (map !== SEAT_MAP) {
+    if (text.startsWith('TV:')) {
+      const floorId = text.split(':')[2];
+      const floor = floorById(floorId,map);
+      const seat = floor?.rows.flatMap(row => row.seats || []).find(seat => seat.id === text);
+      if (seat) return seat.title;
+      const legacySeat = map.legacyFloors?.find(floor => floor.id === floorId)?.rows
+        .flatMap(row => row.seats || []).find(seat => seat.id === text);
+      if (legacySeat) return legacySeat.title + ' · 기존 기록';
+    }
+    const [fid, rowId, no] = text.split('-');
+    const floor = floorById(fid,map);
+    const seat = floor?.rows.find(row => row.r === rowId)?.seats?.find(seat => seat.no === no);
+    if (seat) return `${map.venue} ${floor.label} ${seat.zone}${seat.row ? `구역 ${seat.row}열` : ''} ${seat.label}번`;
+  }
   const tour = text.match(/^TV:(GOY|SNM|YSU|JJO|YIN|GWJ|DGU|BSN):([1-9]):([A-Za-z0-9가-힣_-]{1,12}):([1-9]\d?):([1-9]\d{0,2})$/);
   if (tour) {
+    if (tour[1] === 'GOY') {
+      const goyang = typeof TOUR_SEAT_VENUES !== 'undefined' && Object.values(TOUR_SEAT_VENUES).find(v => v.code === 'GOY')?.map;
+      const actual = goyang?.floors.flatMap(f => f.rows.flatMap(r => r.seats || [])).find(s => s.id === text);
+      return actual?.title || `고양아람누리 아람극장 ${tour[2]}층 ${tour[3]}구역 ${tour[4]}열 ${tour[5]}번 · 좌석 확인 필요(기존 기록)`;
+    }
     if (tour[1] === 'BSN') {
       const floor = tour[2];
       const zone = tour[3];
@@ -472,7 +514,7 @@ const seatLabel = id => {
   }
 
   const gy = text.match(/^GY:([1-4]):([A-Z0-9]+):(\d+):(\d+)$/);
-  if (gy) return `고양 ${gy[1]}층 ${gy[2]}구역 ${gy[3]}열 ${gy[4]}번`;
+  if (gy) return `고양 ${gy[1]}층 ${gy[2]}구역 ${gy[3]}열 ${gy[4]}번 · 좌석 확인 필요(기존 기록)`;
 
   const [f, r, no] = text.split('-');
   return `${f}층 ${r}열 ${no}번`;
@@ -501,8 +543,8 @@ function floorGrid (floor) {
 /* 한 열을 그리드 셀 목록으로. no = 표시용 숫자(D2 → '2'), gc = grid-column */
 const seatRowCells = (floor, row) =>
   seatsInRow(floor, row).map(s => ({
-    id: seatId(floor.id, row.r, s.no),
-    no: String(s.no).match(/(\d+)$/)[1],
+    id: s.id || seatId(floor.id, row.r, s.no),
+    no: s.label || String(s.no).match(/(\d+)$/)[1],
     gc: s.col + LABEL_W
   }));
 
@@ -692,6 +734,7 @@ function mountAuth (onAuth) {
   document.body.appendChild(wrap);
 
   let mode = 'login';
+  let deletingAccount = false;
   const close = () => { wrap.hidden = true; };
   const openTo = m => {
     mode = m || 'login';
@@ -704,6 +747,7 @@ function mountAuth (onAuth) {
   _openAuth = () => openTo('login');
 
   const openAccount = () => {
+    if (deletingAccount) { wrap.hidden = false; return; }
     wrap.hidden = false;
     wrap.querySelector('#authBody').innerHTML = `
       <h2 class="auth-account-title">계정 관리</h2>
@@ -711,92 +755,60 @@ function mountAuth (onAuth) {
       <div class="auth-actions">
         <button type="button" data-account="logout">로그아웃</button>
         <button type="button" data-account="export">내 기록 내보내기</button>
-        <button type="button" class="danger" data-account="delete">계정 삭제</button>
+        <button type="button" class="danger" data-account="delete">회원 탈퇴</button>
       </div>
       <p class="auth-err" id="authErr" role="alert"></p>`;
     wrap.querySelector('[data-account-id]').textContent = authUserId();
     const err = wrap.querySelector('#authErr');
     wrap.querySelector('[data-account="export"]').addEventListener('click', downloadAccountData);
     wrap.querySelector('[data-account="logout"]').addEventListener('click', async () => { await authSignOut(); close(); });
-    wrap.querySelector('[data-account="delete"]').addEventListener('click', async () => {
-      if (!window.confirm('계정과 모든 관극 기록을 영구 삭제할까요? 먼저 기록 내보내기를 권장합니다.')) return;
-      const keys = new Set([
-        recordsStorageKey(AUTH_USER),
-        ...[REC_KEY, ...LEGACY_REC_KEYS]
-          .map(
-            prefix =>
-              legacyRecordsStorageKeyFor(
-                prefix,
-                AUTH_USER
-              )
-          )
-      ]);
-
-      const uuidSuffix =
-        `user.${AUTH_USER.id}`;
-
-      const accountSuffix =
-        authUserId();
-
+    const remove = wrap.querySelector('[data-account="delete"]');
+    remove.addEventListener('click', async () => {
+      const user = AUTH_USER;
+      if (!user || deletingAccount) return;
+      if (!window.confirm('회원 탈퇴 시 로그인 계정과 모든 작품의 관극 기록, 이 기기의 계정 설정이 영구 삭제됩니다. 삭제한 데이터는 복구할 수 없습니다. 탈퇴할까요?')) return;
+      deletingAccount = remove.disabled = true;
+      err.textContent = '';
       try {
-        for (
-          let i = 0;
-          i < localStorage.length;
-          i++
-        ) {
+        const verified = await SB.auth.getUser();
+        if (verified.error || verified.data?.user?.id !== user.id || AUTH_USER?.id !== user.id) throw Error();
+        const { error } = await SB.rpc('delete_account');
+        if (error) throw error;
+      } catch (_) {
+        err.textContent = '회원 탈퇴를 완료하지 못했습니다. 연결과 로그인 상태를 확인한 뒤 다시 시도해 주세요.';
+        deletingAccount = remove.disabled = false;
+        return;
+      }
+      try {
+        const name = (user.email || '').split('@')[0];
+        const owned = [
+          ...[REC_KEY, ...LEGACY_REC_KEYS].map(prefix => [prefix, recordOwnerSuffix(user)]),
+          ...['bollsar.visit-colors.v1', 'hongcal.visit-colors.v1', 'bollsar.favorite-pairs.v1',
+            'hongcal.favorite-pairs.v1', 'bollsar.bell.v1'].map(prefix => [prefix, name])
+        ];
+        for (let i = localStorage.length - 1; i >= 0; i--) {
           const key = localStorage.key(i);
-
-          if (!key) continue;
-
-          const isRecordKey =
-            [REC_KEY, ...LEGACY_REC_KEYS]
-              .some(
-                prefix =>
-                  key ===
-                    `${prefix}.${uuidSuffix}` ||
-                  (
-                    key.startsWith(
-                      `${prefix}.production.`
-                    ) &&
-                    key.endsWith(
-                      `.${uuidSuffix}`
-                    )
-                  )
-              );
-
-          const isPreferenceKey =
-            !!accountSuffix &&
-            [
-              'bollsar.visit-colors.v1',
-              'hongcal.visit-colors.v1',
-              'bollsar.favorite-pairs.v1',
-              'hongcal.favorite-pairs.v1'
-            ].some(
-              prefix =>
-                key ===
-                  `${prefix}.${accountSuffix}` ||
-                (
-                  key.startsWith(
-                    `${prefix}.production.`
-                  ) &&
-                  key.endsWith(
-                    `.${accountSuffix}`
-                  )
-                )
-            );
-
-          if (
-            isRecordKey ||
-            isPreferenceKey
-          ) {
-            keys.add(key);
+          if (key && owned.some(([prefix, owner]) => owner && key.startsWith(prefix + '.') &&
+            key.slice(prefix.length + 1).replace(/^production\.[^.]+\./, '').replace(/^theme\.[^.]+\./, '') === owner)) {
+            localStorage.removeItem(key);
           }
         }
       } catch (_) {}
-      const { error } = await SB.rpc('delete_account');
-      if (error) { err.textContent = '계정 삭제 기능을 준비하지 못했습니다. Supabase 보안 SQL 적용 여부를 확인해 주세요.'; return; }
-      try { keys.forEach(key => localStorage.removeItem(key)); } catch (_) {}
-      await authSignOut(); close();
+      if (AUTH_USER?.id === user.id) {
+        try {
+          const { error } = await SB.auth.signOut({ scope:'local' });
+          if (error) throw error;
+        } catch (_) {
+          if (AUTH_USER?.id === user.id) {
+            const project = new URL(SUPABASE_URL).hostname.split('.')[0];
+            authStorage.removeItem('sb-' + project + '-auth-token');
+            await handle(null);
+            window.location.reload();
+          }
+        }
+      }
+      deletingAccount = false;
+      close();
     });
   };
 

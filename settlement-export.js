@@ -485,10 +485,15 @@ window.setPairCombinations=(pairs=[])=>{
 };
 window.setPairCombinations();
 const seatFloors=document.getElementById('seat-floors');
-for(const floor of SEAT_MAP.floors){
+let exportSeatMap = SEAT_MAP;
+function renderSeatMap(map) {
+exportSeatMap = map;
+seatFloors.replaceChildren();
+document.getElementById('seat-map-venue').textContent = map.venue;
+for(const floor of map.floors){
   const meta=floorGrid(floor),wrap=document.createElement('section');wrap.className='seat-floor';
-  const occupied=new Set(floor.rows.flatMap(row=>seatRowCells(floor,row).map(cell=>cell.gc)));
-  const aisleCols=new Set(meta.labelGc.slice(1,-1).flatMap(gc=>Array.from({length:AISLE_W},(_,i)=>gc+i)));
+  const occupied=new Set(floor.rows.flatMap(row=>[...seatRowCells(floor,row).map(cell=>cell.gc),...(row.accessible||[])]));
+  const aisleCols=new Set(meta.labelGc.slice(1,-1).flatMap(gc=>Array.from({length:AISLE_W},(_,i)=>gc+i)).concat(floor.spacerCols||[]));
   const tracks=Array.from({length:meta.cols},(_,i)=>occupied.has(i+1)?'16px':aisleCols.has(i+1)?'10px':'0px').join(' ');
   wrap.innerHTML=`<div class="seat-floor-title">${floor.label}</div><div class="seat-rows"></div>`;
   const rowsEl=wrap.querySelector('.seat-rows');
@@ -501,18 +506,35 @@ for(const floor of SEAT_MAP.floors){
       : null;
     const line=document.createElement('div');line.className='seat-row';line.style.gridTemplateColumns=tracks;
     for(const gc of meta.labelGc.slice(1,-1)){
-      const label=document.createElement('span');label.className='row-label';label.style.gridColumn=`${gc}/span ${AISLE_W}`;label.textContent=row.r;line.append(label);
+      const label=document.createElement('span');label.className='row-label';label.style.gridColumn=`${gc}/span ${AISLE_W}`;label.textContent=row.label??row.r;line.append(label);
     }
     for(const cell of seatRowCells(floor,row)){
-      const seat=document.createElement('span');seat.className='seat-cell';seat.dataset.seat=cell.id;seat.dataset.number=cell.no;seat.style.gridColumn=cell.gc;seat.textContent=Number(cell.no)%5===0?cell.no:'';seat.setAttribute('aria-label',`${floor.label} ${row.r}열 ${cell.no}번`);
+      const seat=document.createElement('span');seat.className='seat-cell';seat.dataset.seat=cell.id;seat.dataset.number=cell.no;seat.style.gridColumn=cell.gc;seat.textContent=Number(cell.no)%5===0?cell.no:'';seat.setAttribute('aria-label',seatLabel(cell.id,map));
       if(!currentCols.has(cell.gc+1))seat.classList.add('edge-r');
       if(!belowCols?.has(cell.gc))seat.classList.add('edge-b');
       line.append(seat);
+    }
+    for(const col of row.accessible||[]){
+      const marker=document.createElement('span');marker.className='row-label';marker.style.gridColumn=col;marker.textContent='♿';marker.setAttribute('aria-label','휠체어 위치 · 공식 도면에 좌석번호 미표기');line.append(marker);
+    }
+    for(const header of row.headers||[]){
+      const label=document.createElement('span');label.className='row-label';label.style.gridColumn=`${header.col}/span ${header.span}`;label.textContent=header.label;line.append(label);
     }
     rowsEl.append(line);
   }
   seatFloors.append(wrap);
 }
+}
+function fitSeatMap() {
+  const panel=document.querySelector('.seat-panel');
+  panel.style.width='912px';
+  const width=Math.max(912,...[...seatFloors.querySelectorAll('.seat-row')].map(row=>row.scrollWidth+40));
+  panel.style.width=width+'px';
+  const height=seatFloors.offsetTop+seatFloors.offsetHeight;
+  panel.style.transform=`scale(${Math.min(.85,816/width,(exportSeatMap===SEAT_MAP?580:510)/height)})`;
+  window.SeatLines?.renderExport(document);
+}
+renderSeatMap(SEAT_MAP);
 const regionalVenues = [
   ['고양', '고양아람누리 아람극장'],
   ['성남', '성남아트센터 오페라하우스'],
@@ -537,7 +559,9 @@ for (const [region, venue] of regionalVenues) {
   regionalStats.append(row);
 }
 // Preview-only input boundary: the service can pass its selected visitColors and filtered performances.
-window.setSettlementPreview=({visitColors={},records=[],performances=PERFS,includeTour=true}={})=>{
+window.setSettlementPreview=({visitColors={},records=[],performances=PERFS,includeTour=true,seatVenue=SEAT_MAP.venue}={})=>{
+  const map=(includeTour&&seatMapForVenue(seatVenue))||SEAT_MAP;
+  if(map!==exportSeatMap)renderSeatMap(map);
   regionalStats.hidden=!includeTour;
   const palette=Object.fromEntries(SEAT_COLORS.map(c=>[c.id,c.hex]));
   for(const swatch of document.querySelectorAll('.check')){
@@ -547,7 +571,7 @@ window.setSettlementPreview=({visitColors={},records=[],performances=PERFS,inclu
   const visits=new Map();
   for(const item of records){
     const perf=item.perf||item;
-    if((perf.venue||WORK.venue)!==SEAT_MAP.venue)continue;
+    if((perf.venue||WORK.venue)!==map.venue)continue;
     const seat=item.rec?.seat||item.seat;
     if(seat)visits.set(seat,(visits.get(seat)||0)+1);
   }
@@ -572,6 +596,7 @@ window.setSettlementPreview=({visitColors={},records=[],performances=PERFS,inclu
     const watched=records.filter(p=>Object.values((p.perf||p).cast||{}).includes(id)).length;
     count.textContent=watched+' / '+total;
   }
+  fitSeatMap();
 };
 window.setSettlementPreview({visitColors:{1:'plum',2:'rose',3:'gold',4:'moss'}});
 window.previewReady=Promise.all([...loads,document.fonts.ready]).then(()=>{
@@ -618,12 +643,13 @@ window.previewReady=Promise.all([...loads,document.fonts.ready]).then(()=>{
     assert(['김대호','장예원'].every(name=>![...document.querySelectorAll('.group.bottom .name')].some(label=>label.textContent===name)),'Bottom actor names removed');
     window.setSettlementPreview({visitColors:{1:'plum',2:'rose',3:'gold',4:'moss'}});
   }
+  fitSeatMap();
   document.body.dataset.verified='PASS: photos; crops; font; pairs; sharp seats; row and seat labels; stage; lower frames and names';
 }).catch(error=>{document.body.dataset.verified='FAIL: '+error.message;throw error;});
 
 window.exportSettlementPng=async()=>{
   await window.previewReady;
-  window.SeatLines?.renderExport(document);
+  fitSeatMap();
   const canvas=await html2canvas(document.getElementById('board'),{
     scale:2,width:1586,height:992,backgroundColor:null,logging:false,useCORS:false
   });

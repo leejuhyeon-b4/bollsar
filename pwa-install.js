@@ -5,7 +5,7 @@
   const LEGACY_NEVER_KEYS = ['hongcal.install.never.v1'];
   const STANDALONE_SESSION_KEY = 'bollsar.analytics.standalone-session.v1';
   const LEGACY_STANDALONE_SESSION_KEYS = ['hongcal.analytics.standalone-session.v1'];
-  const REBRAND_NOTICE_KEY = 'bollsar.kinky-boots-7th-notice.v2';
+  const REBRAND_NOTICE_KEY = 'bollsar.kinky-boots-theme-update.v1';
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches
     || window.navigator.standalone === true;
@@ -193,8 +193,8 @@
     const never = wrap.querySelector('[data-pwa-never]');
 
     if (mode === 'rebrand') {
-      title.textContent = '킹키부츠 7연 테마 오픈!';
-      copy.textContent = '2025-26 7연 킹키부츠 테마가 오픈되었어요. 왼쪽 상단에서 테마를 선택하시면 2025-26 7연 킹키부츠의 스케줄과 정산판 기능을 사용할 수 있어요.';
+      title.textContent = '킹키부츠 테마 업데이트!';
+      copy.textContent = '킹키부츠 6연 테마가 새롭게 열렸어요! 7연 좌석배치도와 정산판도 개선되었어요.';
 
       guide.hidden = true;
       guide.textContent = '';

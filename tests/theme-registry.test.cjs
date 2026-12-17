@@ -107,7 +107,7 @@ assert.ok(
 
 assert.ok(
   sw.includes(
-    "const CACHE_VERSION = 'v91';"
+    "const CACHE_VERSION = 'v96';"
   )
 );
 
@@ -129,6 +129,13 @@ const settlementExportApp =
     ),
     'utf8'
   );
+
+assert.ok(settlementExportHtml.includes('<script src="venues/seat-maps.js"></script>'));
+assert.ok(settlementExportHtml.indexOf('src="venues/seat-maps.js"') < settlementExportHtml.indexOf('src="productions/kinky-boots-2025-2026-7th/data/seat-map.js"'));
+
+const elisabethExportHtml = fs.readFileSync(path.join(root,'themes/elisabeth-2026-6th-lucheni/settlement/export.html'),'utf8');
+assert.ok(elisabethExportHtml.includes('<script src="venues/seat-maps.js"></script>'));
+assert.ok(elisabethExportHtml.indexOf('src="venues/seat-maps.js"') < elisabethExportHtml.indexOf('src="productions/elisabeth-2026-6th/data/seat-map.js"'));
 
 const settlementBackgroundPath =
   'themes/elisabeth-2026-6th-lucheni/assets/settlement/settlement-export-background.png';
