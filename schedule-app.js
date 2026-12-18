@@ -293,7 +293,7 @@ function sheetHTML (p, seatDraft) {
     if (!a) return '';
     const alts = r.actors.filter(x => x !== a);
     const altHTML = alts.length ? `<span class="alt">${alts.map(actorName).join(' · ')}</span>` : '';
-    const photo = ACTORS[a]?.photo;
+    const photo = WORK.id === 'kinky-boots-2024-2025-6th' ? '' : ACTORS[a]?.photo;
     return `<tr><th>${r.name}</th><td>${photo ? `<img class="kb-actor" src="${photo}" alt="">` : ''}<span class="on">${actorName(a)}</span>${altHTML}</td></tr>`;
   }).join('');
 

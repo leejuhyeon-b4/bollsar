@@ -122,8 +122,8 @@ test('sixth-season PNG loads all registered cities and waits for every registere
   ]);
   const context = {};
   vm.createContext(context);
-  vm.runInContext(read('venues/seat-maps.js') + '\n' + productionScripts.map(read).join('\n') + '\nthis.data = {WORK, ACTORS, ROLES, PERFS, SEAT_MAP};', context);
-  const { WORK, ACTORS, ROLES, PERFS, SEAT_MAP } = context.data;
+  vm.runInContext(read('venues/seat-maps.js') + '\n' + productionScripts.map(read).join('\n') + '\nthis.data = {WORK, ACTORS, ROLES, PERFS, SEAT_MAP, SIXTH_SETTLEMENT_ROSTER};', context);
+  const { WORK, ACTORS, ROLES, PERFS, SEAT_MAP, SIXTH_SETTLEMENT_ROSTER } = context.data;
   assert.equal(WORK.id, 'kinky-boots-2024-2025-6th');
   assert.equal(PERFS.length, 125);
   assert.equal(PERFS.filter(perf => perf.cast.lola === 'hong').length, 47);
@@ -152,17 +152,22 @@ test('sixth-season PNG loads all registered cities and waits for every registere
   });
   const exporter = read(`${themePath}/settlement/export.js`);
   vm.runInContext(exporter.slice(exporter.indexOf('const cast ='), exporter.indexOf('const pairList=')), context);
-  assert.deepEqual(cast.children.map(group => group.children[0].textContent), Array.from(ROLES, role => role.name));
-  const cards = cast.children.flatMap(group => group.children[1].children);
+  assert.deepEqual(cast.children.map(group => group.children[0].textContent),
+    [...ROLES, ...SIXTH_SETTLEMENT_ROSTER].map(role => role.name));
+  const cards = cast.children.flatMap(group => group.children.slice(1).flatMap(row => row.children));
   const actorIds = Array.from(ROLES).flatMap(role => Array.from(role.actors));
+  const countedCards = cards.filter(card => card.children[2]);
   const canvases = cards.map(card => card.children[0].children[0]);
-  assert.deepEqual(cards.map(card => card.children[1].textContent), actorIds.map(id => ACTORS[id].name));
-  assert.deepEqual(cards.map(card => card.children[2].dataset.actor), actorIds);
-  assert.equal(loads.length, actorIds.length);
+  assert.deepEqual(countedCards.map(card => card.children[1].textContent), actorIds.map(id => ACTORS[id].name));
+  assert.deepEqual(countedCards.map(card => card.children[2].dataset.actor), actorIds);
+  assert.equal(loads.length, 46);
   assert.ok(canvases.every(canvas => !canvas.paintedSource));
   decoders.forEach(resolve => resolve());
   await Promise.all(loads);
-  assert.deepEqual(canvases.map(canvas => canvas.paintedSource), actorIds.map(id => ACTORS[id].photo));
+  assert.deepEqual(canvases.map(canvas => canvas.paintedSource), [
+    ...actorIds.map(id => ACTORS[id].photo),
+    ...Array.from(SIXTH_SETTLEMENT_ROSTER).flatMap(group => Array.from(group.actors, actor => actor.photo))
+  ]);
   assert.ok(exporter.includes("const regionalVenues = [['부산', '부산 드림씨어터'], ['광주', '광주예술의전당 대극장'], ['김해', '김해문화의전당 마루홀'], ['성남', '성남아트센터 오페라하우스'], ['고양', '고양아람누리 아람극장'], ['세종', '세종예술의전당 대공연장'], ['대구', '계명아트센터']];"));
   assert.ok(html.includes('서울 좌석 · 블루스퀘어 신한카드홀'));
   assert.ok(!exporter.includes('assets/boots/'));
@@ -173,8 +178,8 @@ test('sixth-season PNG loads all registered cities and waits for every registere
 test('sixth-season archive maps all 46 profiles to unique season assets', () => {
   const context = {};
   vm.createContext(context);
-  vm.runInContext(read('productions/kinky-boots-2024-2025-6th/data/schedule.js') + '\nthis.cast = { ACTORS, ROLES };', context);
-  const { ACTORS, ROLES } = context.cast;
+  vm.runInContext(read('productions/kinky-boots-2024-2025-6th/data/schedule.js') + '\nthis.cast = { ACTORS, ROLES, SIXTH_SETTLEMENT_ROSTER };', context);
+  const { ACTORS, ROLES, SIXTH_SETTLEMENT_ROSTER } = context.cast;
   const { leadProfiles, supporting } = JSON.parse(read('sources/kinky-boots-2024-2025-6th/cast-profiles.json'));
   const profiles = [...leadProfiles, ...supporting.profiles];
   assert.equal(leadProfiles.length, 14);
@@ -194,4 +199,10 @@ test('sixth-season archive maps all 46 profiles to unique season assets', () => 
     }
   }
   assert.deepEqual(Object.keys(ACTORS).sort(), profiles.flatMap(profile => profile.actor_id || []).sort());
+  const roster = new Map(Array.from(SIXTH_SETTLEMENT_ROSTER).flatMap(group => Array.from(group.actors, actor => [actor.photo, actor])));
+  assert.equal(roster.size, 30);
+  for (const profile of supporting.profiles.filter(profile => !profile.actor_id)) {
+    assert.equal(roster.get(profile.runtime_file)?.name, profile.actor);
+    assert.equal(roster.get(profile.runtime_file)?.role, profile.role);
+  }
 });

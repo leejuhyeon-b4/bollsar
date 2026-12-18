@@ -25,6 +25,7 @@ body{font-family:"Cafe24 Ssurround Air","Noto Sans KR","Malgun Gothic",sans-seri
 
 .group.bottom .role{font-size:11px;line-height:18px;margin-bottom:4px;letter-spacing:0}
 .group.bottom .actors{justify-content:center;gap:4px}
+.group.bottom .actors+.actors{margin-top:4px}
 
 .group.bottom .portrait{border:0;padding:0;background:transparent}
 .separator{position:absolute;left:648px;top:170px;height:710px;border-left:1px solid #ac303833}
@@ -63,8 +64,9 @@ canvas{display:block;width:100%;height:100%}
 
 /* Blue Square's third floor occupies the former legend and regional-count positions. */
 .seat-panel{transform:scale(.79)}
-.legend{left:172px;top:730px;width:438px}
-#regional-stats{left:172px;top:560px;width:438px}
+.legend{left:172px;top:800px;width:438px}
+#regional-stats{left:172px;top:760px;width:438px;grid-template-columns:repeat(4,1fr);column-gap:13px}
+.pair-box{top:820px}
 .count{white-space:nowrap;font-size:11px;letter-spacing:0}
 .seat-map-venue{text-align:center;font-size:12px;line-height:18px;margin-bottom:4px}
 /* Keep floor titles clear of Maru's left-side BOX seats. */

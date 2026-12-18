@@ -23,7 +23,7 @@ function serviceWorker(cacheFiles) {
     },
     caches: {
       open: async () => ({ addAll: cacheFiles }),
-      keys: async () => ['bollsar-v88', 'bollsar-v95', 'bollsar-v96', 'bollsar-v97', 'unrelated'],
+      keys: async () => ['bollsar-v88', 'bollsar-v95', 'bollsar-v96', 'bollsar-v97', 'bollsar-v98', 'bollsar-v99', 'unrelated'],
       delete: async name => deleted.push(name),
     },
   });
@@ -67,7 +67,7 @@ test('updating the PWA precaches the offline theme entry points and all shared T
   }
   const schedule = fs.readFileSync(path.join(root, 'productions/kinky-boots-2024-2025-6th/data/schedule.js'), 'utf8');
   const portraits = [...schedule.matchAll(/photo:'([^']+\/assets\/cast\/[^']+)'/g)].map(match => match[1]);
-  assert.equal(portraits.length, 16);
+  assert.equal(portraits.length, 46);
   portraits.forEach(file => required.add(file));
   for (const file of required) {
     assert(cached.has(file), `${file} is missing from the offline app shell`);
@@ -79,7 +79,7 @@ test('updating the PWA precaches the offline theme entry points and all shared T
     }
   }
   await worker.dispatch('activate');
-  assert.deepEqual(worker.state(), { skipped: true, claimed: true, deleted: ['bollsar-v88', 'bollsar-v95', 'bollsar-v96'] });
+  assert.deepEqual(worker.state(), { skipped: true, claimed: true, deleted: ['bollsar-v88', 'bollsar-v95', 'bollsar-v96', 'bollsar-v97', 'bollsar-v98'] });
 });
 
 test('a failed precache leaves the existing worker and its essential resources active', async () => {

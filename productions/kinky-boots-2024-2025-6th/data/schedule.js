@@ -45,6 +45,48 @@ const ACTORS = {
   yoonha: { name:'이윤하', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/yoonha.png' }
 };
 
+// This season roster is separate from the cast confirmed for individual performances.
+const SIXTH_SETTLEMENT_ROSTER = [
+  { name:'엔젤들', actors:[
+    { name:'주민우', role:'엔젤', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-04.png' },
+    { name:'한준용', role:'엔젤', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-05.png' },
+    { name:'김강진', role:'엔젤', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-06.png' },
+    { name:'최재훈', role:'엔젤', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-07.png' },
+    { name:'전호준', role:'엔젤', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-08.png' },
+    { name:'한선천', role:'엔젤', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-09.png' },
+  ] },
+  { name:'공장 직원들', actors:[
+    { name:'김용수', role:'조지', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-03.png' },
+    { name:'권홍석', role:'MR. PRICE', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-10.png' },
+    { name:'오종훈', role:'SIMON SR.', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-11.png' },
+    { name:'신석수', role:'HARRY', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-12.png' },
+    { name:'김진식', role:'RICHARD BAILY', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-13.png' },
+    { name:'김동현', role:'HOOCH', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-14.png' },
+    { name:'김성수', role:'MUTT', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-15.png' },
+    { name:'정혜은', role:'PAT', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-16.png' },
+    { name:'김기정', role:'TRISH', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-17.png' },
+    { name:'이연주', role:'MARGE / STAGE MANAGER', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-18.png' },
+    { name:'정지은', role:'MAGGIE', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-19.png' },
+    { name:'새봄', role:'GEMMA LOUISE', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-20.png' },
+  ] },
+  { name:'아역', actors:[
+    { name:'조윤우', role:'YOUNG CHARLIE', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-27.png' },
+    { name:'김승연', role:'YOUNG CHARLIE', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-28.png' },
+    { name:'조우준', role:'YOUNG CHARLIE', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-29.png' },
+    { name:'김승주', role:'YOUNG LOLA', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-30.png' },
+    { name:'최지훈', role:'YOUNG LOLA', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-31.png' },
+    { name:'최윤우', role:'YOUNG LOLA', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-32.png' },
+  ] },
+  { name:'스윙', actors:[
+    { name:'김명주', role:'ANGEL SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-21.png' },
+    { name:'신동해', role:'ANGEL SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-22.png' },
+    { name:'임동주', role:'SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-23.png' },
+    { name:'신준석', role:'SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-24.png' },
+    { name:'안은채', role:'SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-25.png' },
+    { name:'김연희', role:'SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-26.png' },
+  ] },
+];
+
 const ROLES = [
   { id:'charlie', name:'찰리', actors:['hoyoung', 'seokhoon', 'jaebeom', 'sungkyu'] },
   { id:'lola', name:'롤라', actors:['hong', 'seokyung', 'euntae', 'jaerim'] },

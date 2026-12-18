@@ -111,38 +111,54 @@ loads.push(
   })
 );
 const cast = document.getElementById('cast');
-const groupPositions = [[150,170,237],[397,170,237],[150,350,138],[292,350,198],[494,350,140]];
-for (const [index, role] of ROLES.entries()) {
-  const [x,y,width] = groupPositions[index];
+const groupPositions = [[150,170,237],[397,170,237],[150,330,138],[292,330,198],[494,330,140]];
+const rosterPositions = [[150,477,484,6,41],[150,565,330,6,33],[490,565,144,3,32],[150,685,484,6,33]];
+const groups = [
+  ...ROLES.map((role, index) => ({
+    name:role.name, position:groupPositions[index],
+    actors:role.actors.map(id => ({ ...ACTORS[id], role:role.name, id }))
+  })),
+  ...SIXTH_SETTLEMENT_ROSTER.map((group, index) => ({ ...group, position:rosterPositions[index] }))
+];
+for (const group of groups) {
+  const [x,y,width,columns=group.actors.length,portraitWidth] = group.position;
   const section = document.createElement('section');
-  section.className = 'group primary';
+  section.className = portraitWidth ? 'group bottom' : 'group primary';
   Object.assign(section.style, {left:x+'px',top:y+'px',width:width+'px'});
   const title = document.createElement('h2');
-  title.className = 'role'; title.textContent = role.name; section.append(title);
-  const row = document.createElement('div'); row.className = 'actors';
-  for (const id of role.actors) {
-    const card = document.createElement('div'); card.className = 'actor';
-    card.style.width = width / role.actors.length - 6 + 'px';
-    const frame = document.createElement('div');
-    frame.className = 'portrait';
-    const portrait = document.createElement('canvas');
-    portrait.width = 180;
-    portrait.height = 240;
-    portrait.setAttribute('aria-hidden', 'true');
-    const image = new Image();
-    image.src = ACTORS[id].photo;
-    loads.push(image.decode().then(() => {
-      const scale = Math.max(portrait.width / image.naturalWidth, portrait.height / image.naturalHeight);
-      const w = image.naturalWidth * scale;
-      const h = image.naturalHeight * scale;
-      portrait.getContext('2d').drawImage(image, (portrait.width - w) / 2, (portrait.height - h) / 2, w, h);
-    }));
-    frame.append(portrait);
-    const name = document.createElement('div'); name.className = 'name'; name.textContent = actorName(id);
-    const count = document.createElement('div'); count.className = 'count'; count.dataset.actor = id;
-    card.append(frame,name,count); row.append(card);
+  title.className = 'role'; title.textContent = group.name; section.append(title);
+  for (let start = 0; start < group.actors.length; start += columns) {
+    const row = document.createElement('div'); row.className = 'actors';
+    for (const actor of group.actors.slice(start, start + columns)) {
+      const card = document.createElement('div'); card.className = 'actor';
+      card.style.width = (portraitWidth || width / columns - 6) + 'px';
+      const frame = document.createElement('div');
+      frame.className = 'portrait';
+      const portrait = document.createElement('canvas');
+      portrait.width = 180;
+      portrait.height = 240;
+      portrait.setAttribute('role', 'img');
+      portrait.setAttribute('aria-label', actor.name + ' · ' + actor.role);
+      const image = new Image();
+      image.src = actor.photo;
+      loads.push(image.decode().then(() => {
+        const scale = Math.max(portrait.width / image.naturalWidth, portrait.height / image.naturalHeight);
+        const w = image.naturalWidth * scale;
+        const h = image.naturalHeight * scale;
+        portrait.getContext('2d').drawImage(image, (portrait.width - w) / 2, (portrait.height - h) / 2, w, h);
+      }));
+      frame.append(portrait);
+      card.append(frame);
+      if (actor.id) {
+        const name = document.createElement('div'); name.className = 'name'; name.textContent = actor.name;
+        const count = document.createElement('div'); count.className = 'count'; count.dataset.actor = actor.id;
+        card.append(name,count);
+      }
+      row.append(card);
+    }
+    section.append(row);
   }
-  section.append(row); cast.append(section);
+  cast.append(section);
 }
 const pairList=document.getElementById('pair-list');
 const pairBox=document.getElementById('pair-box');
@@ -270,6 +286,7 @@ window.previewReady=Promise.all([...loads,document.fonts.ready]).then(()=>{
   const expectedSeats=exportSeatMap.floors.reduce((sum,floor)=>sum+floor.rows.reduce((n,row)=>n+seatRowCells(floor,row).length,0),0);
   if(document.querySelectorAll('.seat-cell').length!==expectedSeats)throw Error('Seat inventory mismatch');
   if(document.querySelectorAll('[data-actor]').length!==ROLES.reduce((sum,role)=>sum+role.actors.length,0))throw Error('Cast inventory mismatch');
+  if(document.querySelectorAll('#cast canvas').length!==groups.reduce((sum,group)=>sum+group.actors.length,0))throw Error('Portrait inventory mismatch');
   fitSeatMap();
   document.body.dataset.verified='PASS: sixth-season casting and venue seats';
 }).catch(error=>{document.body.dataset.verified='FAIL: '+error.message;throw error;});

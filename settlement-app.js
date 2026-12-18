@@ -315,6 +315,7 @@ function bodyHTML () {
     </div>
     ${recordsHTML(list)}
     ${favoritePairsHTML(list)}
+    ${typeof SIXTH_SETTLEMENT_ROSTER === 'undefined' ? '' : sixthCastBoardHTML()}
     <div class="st-save">
       <button type="button" class="np-btn solid js-save">이미지로 저장하기</button>
       <span class="cap">PNG · 3172 × 1984</span>
@@ -329,6 +330,27 @@ function bodyHTML () {
         <button type="button" class="np-btn solid js-login-cta">로그인하고 정산판 보기</button>
       </div>
     </div>
+  </section>`;
+}
+
+function sixthCastBoardHTML () {
+  const groups = [
+    ...ROLES.map(role => ({
+      name:role.name,
+      actors:role.actors.map(id => ({ ...ACTORS[id], role:role.name }))
+    })),
+    ...SIXTH_SETTLEMENT_ROSTER
+  ];
+  return `<section class="st-sec st-cast-board">
+    <div class="st-sec-head"><h2>6연 전체 출연진</h2></div>
+    ${groups.map(group => `<section>
+      <h3>${group.name}</h3>
+      <ul>${group.actors.map(actor => `<li>
+        <img src="${actor.photo}" alt="" loading="lazy" width="72" height="96">
+        <span>${actor.name}</span>
+        ${actor.role === group.name ? '' : `<small>${actor.role}</small>`}
+      </li>`).join('')}</ul>
+    </section>`).join('')}
   </section>`;
 }
 

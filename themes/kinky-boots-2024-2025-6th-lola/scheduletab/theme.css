@@ -288,7 +288,7 @@ button:focus-visible,a:focus-visible,[role='button']:focus-visible{outline:2px s
 .kb-calendar-header{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:3px;width:100%}
 .kb-calendar-header .n{flex:none;margin-bottom:0}
 .kb-calendar-portrait{flex:none;width:54px;height:54px;margin-inline:auto;overflow:hidden;border:1.5px solid var(--accent);border-radius:50%}
-.kb-calendar-portrait img{display:block;width:100%;height:100%;object-fit:cover}
+.kb-calendar-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
 
 .np-cell:has(.kb-calendar-header) .kb-box {
   margin-top: 4px !important;
