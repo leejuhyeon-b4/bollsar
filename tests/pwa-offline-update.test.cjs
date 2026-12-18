@@ -23,7 +23,7 @@ function serviceWorker(cacheFiles) {
     },
     caches: {
       open: async () => ({ addAll: cacheFiles }),
-      keys: async () => ['bollsar-v88', 'bollsar-v95', 'bollsar-v96', 'bollsar-v97', 'bollsar-v98', 'bollsar-v99', 'unrelated'],
+      keys: async () => ['bollsar-v88', 'bollsar-v95', 'bollsar-v96', 'bollsar-v97', 'bollsar-v98', 'bollsar-v99', 'bollsar-v100', 'unrelated'],
       delete: async name => deleted.push(name),
     },
   });
@@ -79,7 +79,7 @@ test('updating the PWA precaches the offline theme entry points and all shared T
     }
   }
   await worker.dispatch('activate');
-  assert.deepEqual(worker.state(), { skipped: true, claimed: true, deleted: ['bollsar-v88', 'bollsar-v95', 'bollsar-v96', 'bollsar-v97', 'bollsar-v98'] });
+  assert.deepEqual(worker.state(), { skipped: true, claimed: true, deleted: ['bollsar-v88', 'bollsar-v95', 'bollsar-v96', 'bollsar-v97', 'bollsar-v98', 'bollsar-v99'] });
 });
 
 test('a failed precache leaves the existing worker and its essential resources active', async () => {

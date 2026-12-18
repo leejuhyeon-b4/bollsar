@@ -155,7 +155,9 @@ test('sixth-season PNG loads all registered cities and waits for every registere
   assert.deepEqual(cast.children.map(group => group.children[0].textContent),
     [...ROLES, ...SIXTH_SETTLEMENT_ROSTER].map(role => role.name));
   const cards = cast.children.flatMap(group => group.children.slice(1).flatMap(row => row.children));
-  const actorIds = Array.from(ROLES).flatMap(role => Array.from(role.actors));
+  const actorIds = Array.from(ROLES).flatMap(role => role.id === 'lola'
+    ? ['euntae', 'jaerim', 'hong', 'seokyung']
+    : Array.from(role.actors));
   const countedCards = cards.filter(card => card.children[2]);
   const canvases = cards.map(card => card.children[0].children[0]);
   assert.deepEqual(countedCards.map(card => card.children[1].textContent), actorIds.map(id => ACTORS[id].name));

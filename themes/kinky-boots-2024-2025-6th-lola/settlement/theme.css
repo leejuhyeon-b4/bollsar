@@ -42,9 +42,3 @@
 #wrap .is-fit .seatmap-scroll { margin-inline:0; overflow-x:auto; }
 #wrap .is-fit .seatmap { --seat:11px; --seat-h:12px; }
 #wrap .is-fit .map-hint { display:block; }
-
-.st-cast-board h3 { margin:16px 0 6px; font-size:1rem; }
-.st-cast-board ul { display:grid; grid-template-columns:repeat(auto-fill, minmax(76px, 1fr)); gap:12px 6px; margin:0; padding:0; list-style:none; }
-.st-cast-board li { display:grid; align-content:start; justify-items:center; gap:3px; text-align:center; font-size:.85rem; }
-.st-cast-board img { display:block; width:72px; height:96px; object-fit:cover; }
-.st-cast-board small { font-size:.68rem; overflow-wrap:anywhere; }

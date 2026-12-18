@@ -111,12 +111,13 @@ loads.push(
   })
 );
 const cast = document.getElementById('cast');
-const groupPositions = [[150,170,237],[397,170,237],[150,330,138],[292,330,198],[494,330,140]];
+const groupPositions = [[150,170,237],[397,170,237],[150,330,174],[335,330,174],[520,330,114]];
 const rosterPositions = [[150,477,484,6,41],[150,565,330,6,33],[490,565,144,3,32],[150,685,484,6,33]];
 const groups = [
   ...ROLES.map((role, index) => ({
     name:role.name, position:groupPositions[index],
-    actors:role.actors.map(id => ({ ...ACTORS[id], role:role.name, id }))
+    actors:(role.id === 'lola' ? ['euntae', 'jaerim', 'hong', 'seokyung'] : role.actors)
+      .map(id => ({ ...ACTORS[id], role:role.name, id }))
   })),
   ...SIXTH_SETTLEMENT_ROSTER.map((group, index) => ({ ...group, position:rosterPositions[index] }))
 ];
@@ -131,7 +132,7 @@ for (const group of groups) {
     const row = document.createElement('div'); row.className = 'actors';
     for (const actor of group.actors.slice(start, start + columns)) {
       const card = document.createElement('div'); card.className = 'actor';
-      card.style.width = (portraitWidth || width / columns - 6) + 'px';
+      card.style.width = (portraitWidth || 54) + 'px';
       const frame = document.createElement('div');
       frame.className = 'portrait';
       const portrait = document.createElement('canvas');
@@ -223,7 +224,10 @@ function fitSeatMap() {
   const width=Math.max(912,...[...seatFloors.querySelectorAll('.seat-row')].map(row=>row.scrollWidth+40));
   panel.style.width=width+'px';
   const height=seatFloors.offsetTop+seatFloors.offsetHeight;
-  panel.style.transform=`scale(${Math.min(.79,816/width,580/height)})`;
+  const scale=Math.min(.79,816/width,580/height);
+  panel.style.left=(674+(816-width*scale)/2)+'px';
+  panel.style.top=(310+(580-height*scale)/2)+'px';
+  panel.style.transform=`scale(${scale})`;
   window.SeatLines?.renderExport(document);
 }
 renderSeatMap(SEAT_MAP);
