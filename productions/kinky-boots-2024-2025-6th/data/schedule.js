@@ -54,6 +54,8 @@ const SIXTH_SETTLEMENT_ROSTER = [
     { name:'최재훈', role:'엔젤', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-07.png' },
     { name:'전호준', role:'엔젤', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-08.png' },
     { name:'한선천', role:'엔젤', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-09.png' },
+    { name:'김명주', role:'ANGEL SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-21.png' },
+    { name:'신동해', role:'ANGEL SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-22.png' },
   ] },
   { name:'공장 직원들', actors:[
     { name:'김용수', role:'조지', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-03.png' },
@@ -78,8 +80,6 @@ const SIXTH_SETTLEMENT_ROSTER = [
     { name:'최윤우', role:'YOUNG LOLA', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-32.png' },
   ] },
   { name:'스윙', actors:[
-    { name:'김명주', role:'ANGEL SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-21.png' },
-    { name:'신동해', role:'ANGEL SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-22.png' },
     { name:'임동주', role:'SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-23.png' },
     { name:'신준석', role:'SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-24.png' },
     { name:'안은채', role:'SWING', photo:'themes/kinky-boots-2024-2025-6th-lola/assets/cast/supporting-25.png' },
@@ -88,9 +88,9 @@ const SIXTH_SETTLEMENT_ROSTER = [
 ];
 
 const ROLES = [
-  { id:'charlie', name:'찰리', actors:['hoyoung', 'seokhoon', 'jaebeom', 'sungkyu'] },
-  { id:'lola', name:'롤라', actors:['hong', 'seokyung', 'euntae', 'jaerim'] },
-  { id:'lauren', name:'로렌', actors:['hwanhee', 'hana', 'jiwoo'] },
+  { id:'charlie', name:'찰리', actors:['hoyoung', 'seokhoon', 'sungkyu', 'jaebeom'] },
+  { id:'lola', name:'롤라', actors:['euntae', 'jaerim', 'hong', 'seokyung'] },
+  { id:'lauren', name:'로렌', actors:['jiwoo', 'hwanhee', 'hana'] },
   { id:'don', name:'돈', actors:['changseok', 'jaehyun', 'jeonjaehyun'] },
   { id:'nicola', name:'니콜라', actors:['eunyoung', 'yoonha'] }
 ];

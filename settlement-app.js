@@ -512,6 +512,7 @@ function kinkyOrderedRoles () {
 }
 
 function kinkyOrderedActors (role) {
+  if (WORK.id === 'kinky-boots-2024-2025-6th') return [...role.actors];
   const wanted = KINKY_PAIR_ACTOR_ORDER[role.name];
   if (!wanted) return [...role.actors];
 

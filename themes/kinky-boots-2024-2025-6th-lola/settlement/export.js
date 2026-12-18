@@ -112,12 +112,11 @@ loads.push(
 );
 const cast = document.getElementById('cast');
 const groupPositions = [[150,170,237],[397,170,237],[150,330,174],[335,330,174],[520,330,114]];
-const rosterPositions = [[150,477,484,6,41],[150,565,330,6,33],[490,565,144,3,32],[150,685,484,6,33]];
+const rosterPositions = [[150,477,484,8,41],[150,565,330,6,33],[490,565,144,3,32],[150,685,484,4,33]];
 const groups = [
   ...ROLES.map((role, index) => ({
     name:role.name, position:groupPositions[index],
-    actors:(role.id === 'lola' ? ['euntae', 'jaerim', 'hong', 'seokyung'] : role.actors)
-      .map(id => ({ ...ACTORS[id], role:role.name, id }))
+    actors:role.actors.map(id => ({ ...ACTORS[id], role:role.name, id }))
   })),
   ...SIXTH_SETTLEMENT_ROSTER.map((group, index) => ({ ...group, position:rosterPositions[index] }))
 ];

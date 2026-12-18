@@ -155,13 +155,17 @@ test('sixth-season PNG loads all registered cities and waits for every registere
   assert.deepEqual(cast.children.map(group => group.children[0].textContent),
     [...ROLES, ...SIXTH_SETTLEMENT_ROSTER].map(role => role.name));
   const cards = cast.children.flatMap(group => group.children.slice(1).flatMap(row => row.children));
-  const actorIds = Array.from(ROLES).flatMap(role => role.id === 'lola'
-    ? ['euntae', 'jaerim', 'hong', 'seokyung']
-    : Array.from(role.actors));
+  const actorIds = Array.from(ROLES).flatMap(role => Array.from(role.actors));
   const countedCards = cards.filter(card => card.children[2]);
   const canvases = cards.map(card => card.children[0].children[0]);
   assert.deepEqual(countedCards.map(card => card.children[1].textContent), actorIds.map(id => ACTORS[id].name));
   assert.deepEqual(countedCards.map(card => card.children[2].dataset.actor), actorIds);
+  assert.deepEqual(actorIds.slice(0, 11), ['hoyoung', 'seokhoon', 'sungkyu', 'jaebeom',
+    'euntae', 'jaerim', 'hong', 'seokyung', 'jiwoo', 'hwanhee', 'hana']);
+  const angels = SIXTH_SETTLEMENT_ROSTER.find(group => group.name === '엔젤들').actors;
+  assert.equal(angels.length, 8);
+  assert.deepEqual(Array.from(angels.slice(-2), actor => actor.name), ['김명주', '신동해']);
+  assert.equal(SIXTH_SETTLEMENT_ROSTER.find(group => group.name === '스윙').actors.length, 4);
   assert.equal(loads.length, 46);
   assert.ok(canvases.every(canvas => !canvas.paintedSource));
   decoders.forEach(resolve => resolve());
