@@ -119,7 +119,7 @@ for (const readyState of ['loading', 'interactive', 'complete']) {
   for (const callback of callbacks) callback();
   assert.deepEqual(called,['initialized']);
 }
-assert.ok(swSource.includes("const CACHE_VERSION = 'v101';"));
+assert.ok(swSource.includes("const CACHE_VERSION = 'v102';"));
 assert.ok(swSource.includes("'./venues/seat-maps.js'"));
 assert.ok(swSource.includes("const CACHE_PREFIX = 'bollsar-';"));
 assert.ok(swSource.includes("const LEGACY_CACHE_PREFIXES = ['hongcal-', 'aebaeryeok-'];"));

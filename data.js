@@ -735,9 +735,69 @@ function injectAuthCSS () {
     .auth-actions { display:grid; gap:8px; }
     .auth-actions button { width:100%; padding:9px; border:1px solid var(--ink-40); background:var(--paper-3); color:var(--ink); cursor:pointer; font-family:var(--mono); font-size:12px; }
     .auth-actions .danger { color:var(--accent); border-color:var(--accent); }
+    .auth-modal { box-sizing:border-box; width:min(360px, calc(100% - 32px)); padding:20px; color:var(--ink); background:var(--paper); border:1px solid var(--ink-40); }
+    .auth-modal::backdrop { background:rgba(15,14,10,.55); }
+    .auth-withdrawal .auth-actions { grid-template-columns:1fr 1fr; }
+    .privacy-trigger { display:inline-block; border:0; padding:8px 0; background:none; color:inherit; font:inherit; font-size:12px; text-decoration:underline; cursor:pointer; }
+    html:has(.privacy-policy[open]) { overflow:hidden; }
+    .privacy-policy { position:fixed; width:min(640px, calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:hidden; }
+    .privacy-policy[open] { display:grid; grid-template-rows:auto minmax(0,1fr); gap:12px; }
+    .privacy-policy-header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .privacy-policy-content { overflow:auto; overscroll-behavior:contain; font-size:14px; line-height:1.65; }
+    .privacy-policy-content h3 { margin:16px 0 4px; font-size:1em; }
+    .privacy-policy-content p + p { margin-top:8px; }
     .auth-mfa-qr { display:block; width:180px; height:180px; margin:10px auto; background:#fff; }
     .auth-secret { overflow-wrap:anywhere; user-select:all; }`;
   document.head.appendChild(s);
+}
+
+function mountPrivacyPolicy () {
+  const trigger = document.querySelector('[data-privacy-policy]');
+  if (!trigger) return;
+  const dialog = el(`<dialog class="auth-modal privacy-policy" aria-labelledby="privacyPolicyTitle">
+    <header class="privacy-policy-header">
+      <h2 id="privacyPolicyTitle" class="auth-account-title">개인정보처리방침</h2>
+      <form method="dialog" class="auth-actions"><button type="submit" autofocus>닫기</button></form>
+    </header>
+    <div class="privacy-policy-content" tabindex="0" role="region" aria-labelledby="privacyPolicyTitle">
+      <h3>처리하는 정보와 이용 목적</h3>
+      <p>볼살씨의 하루는 회원가입과 로그인을 위해 아이디와 비밀번호를 처리합니다. 아이디로 내부 인증용 주소를 생성하고, 인증에 계정 식별번호와 로그인 세션을 사용합니다. 비밀번호는 Supabase Auth에서 해시 형태로 저장합니다.</p>
+      <p>관극 기록을 표시하고 기기 간에 동기화하기 위해 계정 식별번호, 작품, 회차 날짜와 시간, 이용자가 선택한 좌석, 기록의 데이터베이스 저장 시각을 처리합니다. 로그인 없이 입력한 관극 기록은 해당 브라우저에 저장됩니다.</p>
+
+      <h3>보유 기간과 삭제</h3>
+      <p>계정 정보는 회원 탈퇴 시까지, 관극 기록은 이용자가 해당 기록을 삭제하거나 회원 탈퇴를 완료할 때까지 운영 데이터베이스에 보관합니다. 회원 탈퇴가 완료되면 계정과 연결된 모든 작품의 관극 기록을 운영 데이터베이스에서 삭제합니다. 탈퇴를 요청한 브라우저에서는 해당 계정의 저장본과 로그인 세션을 정리합니다. 다른 기기의 저장본과 이미 다운로드한 파일은 해당 기기에서 따로 삭제할 수 있습니다.</p>
+
+      <h3>외부 서비스 이용과 보호조치</h3>
+      <p>인증과 관극 기록 저장에는 Supabase를, 웹사이트 호스팅에는 Vercel을 사용합니다. 이용 통계는 Google Analytics 4로 측정하며, 브라우저는 jsDelivr에서 인증 프로그램 파일을 불러옵니다.</p>
+      <p>인증과 관극 기록은 HTTPS로 전송합니다. 데이터베이스의 접근 정책은 로그인한 이용자가 자신의 관극 기록만 조회·추가·수정·삭제할 수 있도록 제한합니다.</p>
+
+      <h3>이용 통계와 브라우저 저장소</h3>
+      <p>스케줄과 정산판에서 Google Analytics 4로 페이지 조회와 기록 저장·삭제 등의 기능 이용을 측정합니다. 서비스가 직접 보내는 기능 이용 이벤트에는 아이디, 비밀번호, 구체적인 회차와 좌석 번호를 포함하지 않습니다. 분석 도구는 방문자와 세션을 구분하는 쿠키를 사용할 수 있습니다. 이용자는 브라우저 설정에서 쿠키를 차단하거나 삭제할 수 있습니다.</p>
+      <p>관극 기록, 방문 색상, 즐겨찾기 조합과 화면 설정은 해당 브라우저에 저장합니다. 자동 로그인을 선택하면 로그인 세션을 브라우저에 유지하고, 선택하지 않으면 탭의 세션 저장소에 보관합니다. 브라우저에서 사이트 데이터를 삭제하면 기기에 저장된 비회원 기록과 설정도 삭제될 수 있습니다.</p>
+
+      <h3>개인정보 관련 권리</h3>
+      <p>이용자와 법정대리인은 개인정보 열람, 정정·삭제 및 처리정지 등을 요청할 수 있습니다. 정산판에서 관극 기록을 수정하거나 삭제할 수 있고, 로그인 후 계정 관리에서 현재 작품의 기록을 내려받거나 회원 탈퇴를 신청할 수 있습니다.</p>
+      <h3>개인정보 보호 담당자 및 문의 방법</h3>
+      <ul>
+        <li>담당자: 볼살씨의 하루 운영자</li>
+        <li>문의 방법: 팬카페 내 볼살씨의 하루 서비스 안내 게시글 작성자에게 쪽지 발송</li>
+      </ul>
+      <p>개인정보의 열람, 정정, 삭제, 처리정지 요청 및 개인정보 보호와 관련된 문의는 팬카페 내 볼살씨의 하루 서비스 안내 게시글 작성자에게 쪽지를 보내주시기 바랍니다.</p>
+      <p>시행일: 2026년 12월 22일</p>
+    </div>
+  </dialog>`);
+  document.body.appendChild(dialog);
+  const content = dialog.querySelector('.privacy-policy-content');
+  let scrollTop;
+  trigger.addEventListener('click', () => {
+    scrollTop = window.scrollY;
+    dialog.showModal();
+    content.scrollTop = 0;
+  });
+  dialog.addEventListener('close', () => {
+    trigger.focus({ preventScroll:true });
+    window.scrollTo({ top:scrollTop, behavior:'instant' });
+  });
 }
 
 function downloadAccountData () {
@@ -770,8 +830,9 @@ function mountAuth (onAuth) {
     } catch (e) { console.error('[auth] login button:', e); }
   });
 
-  if (!SB) { onAuth(false); return; }   // 서버 연결 불가 — 로컬 저장만
   injectAuthCSS();
+  mountPrivacyPolicy();
+  if (!SB) { onAuth(false); return; }   // 서버 연결 불가 — 로컬 저장만
 
   const wrap = document.createElement('div');
   wrap.id = 'authWrap'; wrap.hidden = true;
@@ -797,6 +858,7 @@ function mountAuth (onAuth) {
 
   const openAccount = () => {
     if (deletingAccount) { wrap.hidden = false; return; }
+    const accountId = AUTH_USER?.id;
     wrap.hidden = false;
     wrap.querySelector('#authBody').innerHTML = `
       <h2 class="auth-account-title">계정 관리</h2>
@@ -806,16 +868,27 @@ function mountAuth (onAuth) {
         <button type="button" data-account="export">내 기록 내보내기</button>
         <button type="button" class="danger" data-account="delete">회원 탈퇴</button>
       </div>
+      <dialog class="auth-modal auth-withdrawal" aria-labelledby="withdrawalTitle" aria-describedby="withdrawalMessage">
+        <h2 id="withdrawalTitle" class="auth-account-title">회원 탈퇴</h2>
+        <p id="withdrawalMessage" class="auth-note">회원 탈퇴 시 로그인 계정과 모든 작품의 관극 기록, 이 기기의 계정 설정이 영구 삭제됩니다. 삭제한 데이터는 복구할 수 없습니다.</p>
+        <form method="dialog" class="auth-actions">
+          <button type="submit" autofocus>취소</button>
+          <button type="button" class="danger" data-account="confirm-delete">회원 탈퇴</button>
+        </form>
+      </dialog>
       <p class="auth-err" id="authErr" role="alert"></p>`;
     wrap.querySelector('[data-account-id]').textContent = authUserId();
     const err = wrap.querySelector('#authErr');
     wrap.querySelector('[data-account="export"]').addEventListener('click', downloadAccountData);
     wrap.querySelector('[data-account="logout"]').addEventListener('click', async () => { await authSignOut(); close(); });
     const remove = wrap.querySelector('[data-account="delete"]');
-    remove.addEventListener('click', async () => {
+    const confirmation = wrap.querySelector('.auth-withdrawal');
+    remove.addEventListener('click', () => confirmation.showModal());
+    confirmation.querySelector('[data-account="confirm-delete"]').addEventListener('click', async () => {
       const user = AUTH_USER;
-      if (!user || deletingAccount) return;
-      if (!window.confirm('회원 탈퇴 시 로그인 계정과 모든 작품의 관극 기록, 이 기기의 계정 설정이 영구 삭제됩니다. 삭제한 데이터는 복구할 수 없습니다. 탈퇴할까요?')) return;
+      if (!confirmation.open || deletingAccount) return;
+      confirmation.close();
+      if (!user || user.id !== accountId) return;
       deletingAccount = remove.disabled = true;
       err.textContent = '';
       try {
@@ -826,6 +899,7 @@ function mountAuth (onAuth) {
       } catch (_) {
         err.textContent = '회원 탈퇴를 완료하지 못했습니다. 연결과 로그인 상태를 확인한 뒤 다시 시도해 주세요.';
         deletingAccount = remove.disabled = false;
+        remove.focus();
         return;
       }
       try {
@@ -891,7 +965,9 @@ function mountAuth (onAuth) {
 
   wrap.querySelector('.auth-back').addEventListener('click', close);
   wrap.querySelector('.auth-x').addEventListener('click', close);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !wrap.hidden) close(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !wrap.hidden && !wrap.querySelector('.auth-withdrawal[open]')) close();
+  });
 
   async function handle (session) {
     AUTH_USER = session ? session.user : null;
